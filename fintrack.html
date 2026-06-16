@@ -24,9 +24,180 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1)}
 <script>
 const {useState,useMemo,useEffect,createElement:h}=React;
 
+// ─── TRANSLATIONS ───────────────────────────────────────────────────────────
+const LANGS={
+  en:{
+    name:"English",flag:"🇬🇧",
+    appName:"Fintrack",totalBalance:"Total Balance",spentToday:"Spent today",totalIn:"Total In",totalOut:"Total Out",
+    recent:"Recent",noTxns:"No transactions yet. Tap + to add one.",allTxns:"All Transactions",
+    reports:"Reports",daily:"Daily",weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",
+    income:"Income",expenses:"Expenses",netBalance:"Net Balance",savingRate:"Saving Rate",
+    grandTotal:"Grand Total — All Time",totalIncome:"Total Income",totalExpenses:"Total Expenses",balance:"Balance",
+    spendingByCat:"Spending by Category",transactions:"Transactions",noTxnsPeriod:"No transactions for this period.",
+    insights:"Insights & Tips",financialHealth:"Financial Health",smartTips:"Smart Tips",topSpending:"🏆 Top Spending",
+    selectPeriod:"👆 Select a period to see top spending",noExpenses:"No expenses for this period.",
+    periodTotal:"Total",addTxn:"Add Transaction",editTxn:"Edit Transaction",expense:"− Expense",incomeBtn:"+ Income",
+    amount:"Amount (₹)",category:"Category",source:"Income Source",date:"Date",note:"Note (optional)",
+    newCatHint:"✨ Type a new category — saved for next time.",newCat:"New Category Name",
+    newSrcHint:"✨ Type a new source — saved for next time.",newSrc:"New Source Name",
+    saveChanges:"Save Changes",exportBackup:"📤 Export Backup",restoreBackup:"📥 Restore Backup",
+    home:"Home",history:"History",khata:"Khata",language:"Language",
+    receivables:"Receivables",payables:"Payables",addReceivable:"+ Add Receivable",addPayable:"+ Add Payable",
+    personName:"Person Name",dueDate:"Due Date (Optional)",description:"Description (Optional)",
+    pending:"Pending",settled:"Settled",settle:"✅ Settle",settleQ:"Settle this?",yes:"Yes",no:"No",
+    settledOn:"Settled on",noReceivables:"No receivables yet.",noPayables:"No payables yet.",
+    totalReceivable:"Total Receivable",totalPayable:"Total Payable",khataBook:"Khata Book",
+    selectLang:"Select Language",today:"Today",thisWeek:"This Week",thisMonth:"This Month",thisYear:"This Year",allTime:"⭐ All Time",
+    deleteQ:"Delete?",periodIncome:"Period Income",periodExpenses:"Period Expenses",
+    catPlaceholder:"e.g. Medical, Kids, Loan...",srcPlaceholder:"e.g. Rental Income, Bonus...",
+    notePlaceholder:"e.g. Monthly groceries",amountPlaceholder:"0",namePlaceholder:"e.g. Ravi, Shop name",
+    descPlaceholder:"e.g. Borrowed for wedding",receivable:"Receivable",payable:"Payable",
+    autoAdded:"Auto added from Khata",noDataPeriod:"No data for this period.",
+  },
+  ta:{
+    name:"தமிழ்",flag:"🇮🇳",
+    appName:"பின்ட்ராக்",totalBalance:"மொத்த இருப்பு",spentToday:"இன்று செலவு",totalIn:"வரவு மொத்தம்",totalOut:"செலவு மொத்தம்",
+    recent:"சமீபத்திய",noTxns:"இதுவரை பரிவர்த்தனை இல்லை. + அழுத்தவும்.",allTxns:"அனைத்து பரிவர்த்தனைகள்",
+    reports:"அறிக்கைகள்",daily:"தினசரி",weekly:"வாராந்திர",monthly:"மாதாந்திர",yearly:"வருடாந்திர",
+    income:"வரவு",expenses:"செலவு",netBalance:"நிகர இருப்பு",savingRate:"சேமிப்பு விகிதம்",
+    grandTotal:"மொத்த கணக்கு — எல்லா நேரமும்",totalIncome:"மொத்த வரவு",totalExpenses:"மொத்த செலவு",balance:"இருப்பு",
+    spendingByCat:"வகை வாரியாக செலவு",transactions:"பரிவர்த்தனைகள்",noTxnsPeriod:"இந்த காலகட்டத்தில் பரிவர்த்தனை இல்லை.",
+    insights:"நுண்ணறிவு & குறிப்புகள்",financialHealth:"நிதி ஆரோக்கியம்",smartTips:"சிறந்த குறிப்புகள்",topSpending:"🏆 அதிக செலவு",
+    selectPeriod:"👆 காலகட்டம் தேர்வு செய்யவும்",noExpenses:"இந்த காலகட்டத்தில் செலவு இல்லை.",
+    periodTotal:"மொத்தம்",addTxn:"பரிவர்த்தனை சேர்",editTxn:"பரிவர்த்தனை திருத்து",expense:"− செலவு",incomeBtn:"+ வரவு",
+    amount:"தொகை (₹)",category:"வகை",source:"வரவு மூலம்",date:"தேதி",note:"குறிப்பு (விரும்பினால்)",
+    newCatHint:"✨ புதிய வகை உள்ளிடவும் — அடுத்த முறை சேமிக்கப்படும்.",newCat:"புதிய வகை பெயர்",
+    newSrcHint:"✨ புதிய மூலம் உள்ளிடவும் — அடுத்த முறை சேமிக்கப்படும்.",newSrc:"புதிய மூலம் பெயர்",
+    saveChanges:"மாற்றங்கள் சேமி",exportBackup:"📤 காப்புப்பிரதி ஏற்றுமதி",restoreBackup:"📥 காப்புப்பிரதி மீட்டமை",
+    home:"முகப்பு",history:"வரலாறு",khata:"கட்டா",language:"மொழி",
+    receivables:"பெறவேண்டியது",payables:"கொடுக்கவேண்டியது",addReceivable:"+ பெறவேண்டியது சேர்",addPayable:"+ கொடுக்கவேண்டியது சேர்",
+    personName:"நபரின் பெயர்",dueDate:"தேதி (விரும்பினால்)",description:"விவரம் (விரும்பினால்)",
+    pending:"நிலுவை",settled:"தீர்வு",settle:"✅ தீர்வு",settleQ:"தீர்வு செய்யவா?",yes:"ஆம்",no:"இல்லை",
+    settledOn:"தீர்வு தேதி",noReceivables:"பெறவேண்டியது இல்லை.",noPayables:"கொடுக்கவேண்டியது இல்லை.",
+    totalReceivable:"மொத்த பெறவேண்டியது",totalPayable:"மொத்த கொடுக்கவேண்டியது",khataBook:"கட்டா புத்தகம்",
+    selectLang:"மொழி தேர்வு",today:"இன்று",thisWeek:"இந்த வாரம்",thisMonth:"இந்த மாதம்",thisYear:"இந்த ஆண்டு",allTime:"⭐ எல்லா நேரமும்",
+    deleteQ:"நீக்கவா?",periodIncome:"காலகட்ட வரவு",periodExpenses:"காலகட்ட செலவு",
+    catPlaceholder:"எ.கா. மருத்துவம், குழந்தைகள்...",srcPlaceholder:"எ.கா. வாடகை வருமானம்...",
+    notePlaceholder:"எ.கா. மாத மளிகை",amountPlaceholder:"0",namePlaceholder:"எ.கா. ரவி, கடை பெயர்",
+    descPlaceholder:"எ.கா. திருமணத்திற்காக கடன்",receivable:"பெறவேண்டியது",payable:"கொடுக்கவேண்டியது",
+    autoAdded:"கட்டாவிலிருந்து தானாக சேர்க்கப்பட்டது",noDataPeriod:"இந்த காலகட்டத்தில் தரவு இல்லை.",
+  },
+  hi:{
+    name:"हिन्दी",flag:"🇮🇳",
+    appName:"फिनट्रैक",totalBalance:"कुल शेष",spentToday:"आज खर्च",totalIn:"कुल आय",totalOut:"कुल खर्च",
+    recent:"हाल के",noTxns:"अभी कोई लेनदेन नहीं। + दबाएं।",allTxns:"सभी लेनदेन",
+    reports:"रिपोर्ट",daily:"दैनिक",weekly:"साप्ताहिक",monthly:"मासिक",yearly:"वार्षिक",
+    income:"आय",expenses:"खर्च",netBalance:"शुद्ध शेष",savingRate:"बचत दर",
+    grandTotal:"कुल योग — सभी समय",totalIncome:"कुल आय",totalExpenses:"कुल खर्च",balance:"शेष",
+    spendingByCat:"श्रेणी अनुसार खर्च",transactions:"लेनदेन",noTxnsPeriod:"इस अवधि में कोई लेनदेन नहीं।",
+    insights:"जानकारी और सुझाव",financialHealth:"वित्तीय स्वास्थ्य",smartTips:"स्मार्ट सुझाव",topSpending:"🏆 सबसे ज्यादा खर्च",
+    selectPeriod:"👆 अवधि चुनें",noExpenses:"इस अवधि में कोई खर्च नहीं।",
+    periodTotal:"कुल",addTxn:"लेनदेन जोड़ें",editTxn:"लेनदेन संपादित करें",expense:"− खर्च",incomeBtn:"+ आय",
+    amount:"राशि (₹)",category:"श्रेणी",source:"आय स्रोत",date:"तारीख",note:"नोट (वैकल्पिक)",
+    newCatHint:"✨ नई श्रेणी टाइप करें — अगली बार सहेजी जाएगी।",newCat:"नई श्रेणी का नाम",
+    newSrcHint:"✨ नया स्रोत टाइप करें — अगली बार सहेजा जाएगा।",newSrc:"नए स्रोत का नाम",
+    saveChanges:"परिवर्तन सहेजें",exportBackup:"📤 बैकअप निर्यात",restoreBackup:"📥 बैकअप पुनर्स्थापित",
+    home:"होम",history:"इतिहास",khata:"खाता",language:"भाषा",
+    receivables:"पाने हैं",payables:"देने हैं",addReceivable:"+ पाने वाला जोड़ें",addPayable:"+ देने वाला जोड़ें",
+    personName:"व्यक्ति का नाम",dueDate:"तारीख (वैकल्पिक)",description:"विवरण (वैकल्पिक)",
+    pending:"बकाया",settled:"निपटान",settle:"✅ निपटाएं",settleQ:"निपटाना है?",yes:"हाँ",no:"नहीं",
+    settledOn:"निपटान तारीख",noReceivables:"कोई पाने वाला नहीं।",noPayables:"कोई देने वाला नहीं।",
+    totalReceivable:"कुल पाने हैं",totalPayable:"कुल देने हैं",khataBook:"खाता बही",
+    selectLang:"भाषा चुनें",today:"आज",thisWeek:"इस सप्ताह",thisMonth:"इस महीने",thisYear:"इस साल",allTime:"⭐ सभी समय",
+    deleteQ:"हटाएं?",periodIncome:"अवधि आय",periodExpenses:"अवधि खर्च",
+    catPlaceholder:"जैसे. चिकित्सा, बच्चे...",srcPlaceholder:"जैसे. किराया आय, बोनस...",
+    notePlaceholder:"जैसे. मासिक किराना",amountPlaceholder:"0",namePlaceholder:"जैसे. रवि, दुकान का नाम",
+    descPlaceholder:"जैसे. शादी के लिए उधार",receivable:"पाने हैं",payable:"देने हैं",
+    autoAdded:"खाता से स्वचालित जोड़ा गया",noDataPeriod:"इस अवधि में कोई डेटा नहीं।",
+  },
+  te:{
+    name:"తెలుగు",flag:"🇮🇳",
+    appName:"ఫిన్‌ట్రాక్",totalBalance:"మొత్తం నిల్వ",spentToday:"ఈరోజు ఖర్చు",totalIn:"మొత్తం వచ్చింది",totalOut:"మొత్తం ఖర్చు",
+    recent:"ఇటీవలి",noTxns:"ఇంకా లావాదేవీలు లేవు. + నొక్కండి.",allTxns:"అన్ని లావాదేవీలు",
+    reports:"నివేదికలు",daily:"రోజువారీ",weekly:"వారాంత",monthly:"నెలవారీ",yearly:"వార్షిక",
+    income:"వచ్చింది",expenses:"ఖర్చు",netBalance:"నికర నిల్వ",savingRate:"పొదుపు రేటు",
+    grandTotal:"మొత్తం — అన్ని సమయాలు",totalIncome:"మొత్తం ఆదాయం",totalExpenses:"మొత్తం ఖర్చు",balance:"నిల్వ",
+    spendingByCat:"వర్గం వారీగా ఖర్చు",transactions:"లావాదేవీలు",noTxnsPeriod:"ఈ కాలంలో లావాదేవీలు లేవు.",
+    insights:"అంతర్దృష్టులు & చిట్కాలు",financialHealth:"ఆర్థిక ఆరోగ్యం",smartTips:"స్మార్ట్ చిట్కాలు",topSpending:"🏆 అత్యధిక ఖర్చు",
+    selectPeriod:"👆 కాలం ఎంచుకోండి",noExpenses:"ఈ కాలంలో ఖర్చులు లేవు.",
+    periodTotal:"మొత్తం",addTxn:"లావాదేవీ జోడించు",editTxn:"లావాదేవీ సవరించు",expense:"− ఖర్చు",incomeBtn:"+ ఆదాయం",
+    amount:"మొత్తం (₹)",category:"వర్గం",source:"ఆదాయ వనరు",date:"తేదీ",note:"గమనిక (ఐచ్ఛికం)",
+    newCatHint:"✨ కొత్త వర్గం టైప్ చేయండి — తదుపరిసారి సేవ్ అవుతుంది.",newCat:"కొత్త వర్గం పేరు",
+    newSrcHint:"✨ కొత్త వనరు టైప్ చేయండి — తదుపరిసారి సేవ్ అవుతుంది.",newSrc:"కొత్త వనరు పేరు",
+    saveChanges:"మార్పులు సేవ్ చేయి",exportBackup:"📤 బ్యాకప్ ఎగుమతి",restoreBackup:"📥 బ్యాకప్ పునరుద్ధరించు",
+    home:"హోమ్",history:"చరిత్ర",khata:"ఖాతా",language:"భాష",
+    receivables:"రావలసినవి",payables:"ఇవ్వవలసినవి",addReceivable:"+ రావలసినది జోడించు",addPayable:"+ ఇవ్వవలసినది జోడించు",
+    personName:"వ్యక్తి పేరు",dueDate:"తేదీ (ఐచ్ఛికం)",description:"వివరణ (ఐచ్ఛికం)",
+    pending:"పెండింగ్",settled:"పరిష్కరించబడింది",settle:"✅ పరిష్కరించు",settleQ:"పరిష్కరించాలా?",yes:"అవును",no:"కాదు",
+    settledOn:"పరిష్కార తేదీ",noReceivables:"రావలసినవి ఏమీ లేవు.",noPayables:"ఇవ్వవలసినవి ఏమీ లేవు.",
+    totalReceivable:"మొత్తం రావలసినవి",totalPayable:"మొత్తం ఇవ్వవలసినవి",khataBook:"ఖాతా పుస్తకం",
+    selectLang:"భాష ఎంచుకోండి",today:"ఈరోజు",thisWeek:"ఈ వారం",thisMonth:"ఈ నెల",thisYear:"ఈ సంవత్సరం",allTime:"⭐ అన్ని సమయాలు",
+    deleteQ:"తొలగించాలా?",periodIncome:"కాల ఆదాయం",periodExpenses:"కాల ఖర్చు",
+    catPlaceholder:"ఉదా. వైద్యం, పిల్లలు...",srcPlaceholder:"ఉదా. అద్దె ఆదాయం...",
+    notePlaceholder:"ఉదా. నెలవారీ కిరాణా",amountPlaceholder:"0",namePlaceholder:"ఉదా. రవి, దుకాణం పేరు",
+    descPlaceholder:"ఉదా. పెళ్లి కోసం అప్పు",receivable:"రావలసినది",payable:"ఇవ్వవలసినది",
+    autoAdded:"ఖాతా నుండి స్వయంచాలకంగా జోడించబడింది",noDataPeriod:"ఈ కాలంలో డేటా లేదు.",
+  },
+  ml:{
+    name:"മലയാളം",flag:"🇮🇳",
+    appName:"ഫിൻട്രാക്",totalBalance:"മൊത്തം ബാലൻസ്",spentToday:"ഇന്ന് ചെലവ്",totalIn:"മൊത്തം വരവ്",totalOut:"മൊത്തം ചെലവ്",
+    recent:"സമീപകാലം",noTxns:"ഇതുവരെ ഇടപാടുകൾ ഇല്ല. + അമർത്തുക.",allTxns:"എല്ലാ ഇടപാടുകളും",
+    reports:"റിപ്പോർട്ടുകൾ",daily:"ദൈനംദിന",weekly:"വാരാന്ത",monthly:"മാസം",yearly:"വാർഷിക",
+    income:"വരവ്",expenses:"ചെലവ്",netBalance:"മൊത്തം ബാലൻസ്",savingRate:"സമ്പാദ്യ നിരക്ക്",
+    grandTotal:"മൊത്തം — എല്ലാ സമയവും",totalIncome:"മൊത്തം വരവ്",totalExpenses:"മൊത്തം ചെലവ്",balance:"ബാലൻസ്",
+    spendingByCat:"വിഭാഗം അനുസരിച്ച് ചെലവ്",transactions:"ഇടപാടുകൾ",noTxnsPeriod:"ഈ കാലയളവിൽ ഇടപാടുകൾ ഇല്ല.",
+    insights:"ഉൾക്കാഴ്ചകൾ & നുറുങ്ങുകൾ",financialHealth:"സാമ്പത്തിക ആരോഗ്യം",smartTips:"സ്മാർട്ട് നുറുങ്ങുകൾ",topSpending:"🏆 കൂടുതൽ ചെലവ്",
+    selectPeriod:"👆 കാലഘട്ടം തിരഞ്ഞെടുക്കുക",noExpenses:"ഈ കാലയളവിൽ ചെലവുകൾ ഇല്ല.",
+    periodTotal:"മൊത്തം",addTxn:"ഇടപാട് ചേർക്കുക",editTxn:"ഇടപാട് തിരുത്തുക",expense:"− ചെലവ്",incomeBtn:"+ വരവ്",
+    amount:"തുക (₹)",category:"വിഭാഗം",source:"വരുമാന സ്രോതസ്സ്",date:"തീയതി",note:"കുറിപ്പ് (ഐച്ഛികം)",
+    newCatHint:"✨ പുതിയ വിഭാഗം ടൈപ്പ് ചെയ്യുക — അടുത്ത തവണ സേവ് ആകും.",newCat:"പുതിയ വിഭാഗം പേര്",
+    newSrcHint:"✨ പുതിയ സ്രോതസ്സ് ടൈപ്പ് ചെയ്യുക — അടുത്ത തവണ സേവ് ആകും.",newSrc:"പുതിയ സ്രോതസ്സ് പേര്",
+    saveChanges:"മാറ്റങ്ങൾ സേവ് ചെയ്യുക",exportBackup:"📤 ബാക്കപ്പ് എക്‌സ്‌പോർട്ട്",restoreBackup:"📥 ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക",
+    home:"ഹോം",history:"ചരിത്രം",khata:"ഖാതാ",language:"ഭാഷ",
+    receivables:"ലഭിക്കാനുള്ളത്",payables:"കൊടുക്കാനുള്ളത്",addReceivable:"+ ലഭിക്കാനുള്ളത് ചേർക്കുക",addPayable:"+ കൊടുക്കാനുള്ളത് ചേർക്കുക",
+    personName:"വ്യക്തിയുടെ പേര്",dueDate:"തീയതി (ഐച്ഛികം)",description:"വിവരണം (ഐച്ഛികം)",
+    pending:"തീർപ്പാക്കിയിട്ടില്ല",settled:"തീർപ്പാക്കി",settle:"✅ തീർപ്പാക്കുക",settleQ:"തീർപ്പാക്കണോ?",yes:"അതെ",no:"അല്ല",
+    settledOn:"തീർപ്പാക്കിയ തീയതി",noReceivables:"ലഭിക്കാനുള്ളത് ഒന്നുമില്ല.",noPayables:"കൊടുക്കാനുള്ളത് ഒന്നുമില്ല.",
+    totalReceivable:"മൊത്തം ലഭിക്കാനുള്ളത്",totalPayable:"മൊത്തം കൊടുക്കാനുള്ളത്",khataBook:"ഖാതാ ബുക്ക്",
+    selectLang:"ഭാഷ തിരഞ്ഞെടുക്കുക",today:"ഇന്ന്",thisWeek:"ഈ ആഴ്ച",thisMonth:"ഈ മാസം",thisYear:"ഈ വർഷം",allTime:"⭐ എല്ലാ സമയവും",
+    deleteQ:"ഇല്ലാതാക്കണോ?",periodIncome:"കാലഘട്ട വരവ്",periodExpenses:"കാലഘട്ട ചെലവ്",
+    catPlaceholder:"ഉദാ. വൈദ്യം, കുട്ടികൾ...",srcPlaceholder:"ഉദാ. വാടക വരുമാനം...",
+    notePlaceholder:"ഉദാ. മാസ പലചരക്ക്",amountPlaceholder:"0",namePlaceholder:"ഉദാ. രവി, കടയുടെ പേര്",
+    descPlaceholder:"ഉദാ. വിവാഹത്തിനായി കടം",receivable:"ലഭിക്കാനുള്ളത്",payable:"കൊടുക്കാനുള്ളത്",
+    autoAdded:"ഖാതയിൽ നിന്ന് സ്വയമേവ ചേർക്കപ്പെട്ടു",noDataPeriod:"ഈ കാലഘട്ടത്തിൽ ഡാറ്റ ഇല്ല.",
+  },
+  kn:{
+    name:"ಕನ್ನಡ",flag:"🇮🇳",
+    appName:"ಫಿನ್‌ಟ್ರಾಕ್",totalBalance:"ಒಟ್ಟು ಬಾಕಿ",spentToday:"ಇಂದು ಖರ್ಚು",totalIn:"ಒಟ್ಟು ಆದಾಯ",totalOut:"ಒಟ್ಟು ಖರ್ಚು",
+    recent:"ಇತ್ತೀಚಿನ",noTxns:"ಇನ್ನೂ ವಹಿವಾಟುಗಳಿಲ್ಲ. + ಒತ್ತಿರಿ.",allTxns:"ಎಲ್ಲಾ ವಹಿವಾಟುಗಳು",
+    reports:"ವರದಿಗಳು",daily:"ದೈನಂದಿನ",weekly:"ವಾರಾಂತ್ಯ",monthly:"ಮಾಸಿಕ",yearly:"ವಾರ್ಷಿಕ",
+    income:"ಆದಾಯ",expenses:"ಖರ್ಚು",netBalance:"ನಿವ್ವಳ ಬಾಕಿ",savingRate:"ಉಳಿತಾಯ ದರ",
+    grandTotal:"ಒಟ್ಟು ಮೊತ್ತ — ಎಲ್ಲಾ ಸಮಯ",totalIncome:"ಒಟ್ಟು ಆದಾಯ",totalExpenses:"ಒಟ್ಟು ಖರ್ಚು",balance:"ಬಾಕಿ",
+    spendingByCat:"ವರ್ಗ ಅನುಸಾರ ಖರ್ಚು",transactions:"ವಹಿವಾಟುಗಳು",noTxnsPeriod:"ಈ ಅವಧಿಯಲ್ಲಿ ವಹಿವಾಟುಗಳಿಲ್ಲ.",
+    insights:"ಒಳನೋಟಗಳು & ಸಲಹೆಗಳು",financialHealth:"ಆರ್ಥಿಕ ಆರೋಗ್ಯ",smartTips:"ಸ್ಮಾರ್ಟ್ ಸಲಹೆಗಳು",topSpending:"🏆 ಹೆಚ್ಚು ಖರ್ಚು",
+    selectPeriod:"👆 ಅವಧಿ ಆಯ್ಕೆ ಮಾಡಿ",noExpenses:"ಈ ಅವಧಿಯಲ್ಲಿ ಖರ್ಚುಗಳಿಲ್ಲ.",
+    periodTotal:"ಒಟ್ಟು",addTxn:"ವಹಿವಾಟು ಸೇರಿಸಿ",editTxn:"ವಹಿವಾಟು ತಿದ್ದಿರಿ",expense:"− ಖರ್ಚು",incomeBtn:"+ ಆದಾಯ",
+    amount:"ಮೊತ್ತ (₹)",category:"ವರ್ಗ",source:"ಆದಾಯ ಮೂಲ",date:"ದಿನಾಂಕ",note:"ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)",
+    newCatHint:"✨ ಹೊಸ ವರ್ಗ ಟೈಪ್ ಮಾಡಿ — ಮುಂದಿನ ಬಾರಿ ಉಳಿಸಲಾಗುತ್ತದೆ.",newCat:"ಹೊಸ ವರ್ಗ ಹೆಸರು",
+    newSrcHint:"✨ ಹೊಸ ಮೂಲ ಟೈಪ್ ಮಾಡಿ — ಮುಂದಿನ ಬಾರಿ ಉಳಿಸಲಾಗುತ್ತದೆ.",newSrc:"ಹೊಸ ಮೂಲ ಹೆಸರು",
+    saveChanges:"ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ",exportBackup:"📤 ಬ್ಯಾಕಪ್ ರಫ್ತು",restoreBackup:"📥 ಬ್ಯಾಕಪ್ ಮರುಸ್ಥಾಪಿಸಿ",
+    home:"ಮುಖಪುಟ",history:"ಇತಿಹಾಸ",khata:"ಖಾತೆ",language:"ಭಾಷೆ",
+    receivables:"ಬರಬೇಕಾದದ್ದು",payables:"ಕೊಡಬೇಕಾದದ್ದು",addReceivable:"+ ಬರಬೇಕಾದದ್ದು ಸೇರಿಸಿ",addPayable:"+ ಕೊಡಬೇಕಾದದ್ದು ಸೇರಿಸಿ",
+    personName:"ವ್ಯಕ್ತಿಯ ಹೆಸರು",dueDate:"ದಿನಾಂಕ (ಐಚ್ಛಿಕ)",description:"ವಿವರಣೆ (ಐಚ್ಛಿಕ)",
+    pending:"ಬಾಕಿ",settled:"ಇತ್ಯರ್ಥ",settle:"✅ ಇತ್ಯರ್ಥ",settleQ:"ಇತ್ಯರ್ಥ ಮಾಡಬೇಕೇ?",yes:"ಹೌದು",no:"ಇಲ್ಲ",
+    settledOn:"ಇತ್ಯರ್ಥ ದಿನಾಂಕ",noReceivables:"ಬರಬೇಕಾದದ್ದು ಏನೂ ಇಲ್ಲ.",noPayables:"ಕೊಡಬೇಕಾದದ್ದು ಏನೂ ಇಲ್ಲ.",
+    totalReceivable:"ಒಟ್ಟು ಬರಬೇಕಾದದ್ದು",totalPayable:"ಒಟ್ಟು ಕೊಡಬೇಕಾದದ್ದು",khataBook:"ಖಾತೆ ಪುಸ್ತಕ",
+    selectLang:"ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡಿ",today:"ಇಂದು",thisWeek:"ಈ ವಾರ",thisMonth:"ಈ ತಿಂಗಳು",thisYear:"ಈ ವರ್ಷ",allTime:"⭐ ಎಲ್ಲಾ ಸಮಯ",
+    deleteQ:"ಅಳಿಸಬೇಕೇ?",periodIncome:"ಅವಧಿ ಆದಾಯ",periodExpenses:"ಅವಧಿ ಖರ್ಚು",
+    catPlaceholder:"ಉದಾ. ವೈದ್ಯಕೀಯ, ಮಕ್ಕಳು...",srcPlaceholder:"ಉದಾ. ಬಾಡಿಗೆ ಆದಾಯ...",
+    notePlaceholder:"ಉದಾ. ತಿಂಗಳ ದಿನಸಿ",amountPlaceholder:"0",namePlaceholder:"ಉದಾ. ರವಿ, ಅಂಗಡಿ ಹೆಸರು",
+    descPlaceholder:"ಉದಾ. ಮದುವೆಗಾಗಿ ಸಾಲ",receivable:"ಬರಬೇಕಾದದ್ದು",payable:"ಕೊಡಬೇಕಾದದ್ದು",
+    autoAdded:"ಖಾತೆಯಿಂದ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸೇರಿಸಲಾಗಿದೆ",noDataPeriod:"ಈ ಅವಧಿಯಲ್ಲಿ ಡೇಟಾ ಇಲ್ಲ.",
+  }
+};
+
 const DEFAULT_CATEGORIES=["Groceries","Food","Transport","Rent","Health","Shopping","Entertainment","Utilities","Education","Other"];
 const DEFAULT_SOURCES=["Salary","Spouse","Family","Friends","Freelance","Business","Gift","Investment","Other"];
-
 const fmt=(n)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n);
 const fmtDate=(s)=>new Date(s).toLocaleDateString("en-IN",{month:"short",day:"numeric",year:"numeric"});
 const todayStr=()=>new Date().toISOString().split("T")[0];
@@ -42,37 +213,51 @@ const C={bg:"#0f1117",card:"#1a1d27",border:"#2a2d3a",accent:"#6c63ff",green:"#2
 const catEmoji={Groceries:"🛒",Food:"🍽️",Transport:"🚗",Rent:"🏠",Health:"💊",Shopping:"🛍️",Entertainment:"🎬",Utilities:"⚡",Education:"📚",Other:"📦"};
 const srcEmoji={Salary:"💼",Spouse:"👫",Family:"👨‍👩‍👧",Friends:"🤝",Freelance:"💻",Business:"🏢",Gift:"🎁",Investment:"📈",Other:"💰"};
 const getEmoji=(t)=>t.type==="credit"?(srcEmoji[t.source]||"💰"):(catEmoji[t.category]||"📦");
-
 const EMPTY_FORM={amount:"",category:"Groceries",source:"Salary",date:todayStr(),note:"",customCat:"",customSrc:""};
+const EMPTY_KHATA={name:"",amount:"",dueDate:"",description:"",type:"receivable"};
 
 function App(){
   const[txns,setTxns]=useLS("ft_txns",[]);
   const[cats,setCats]=useLS("ft_cats",DEFAULT_CATEGORIES);
   const[srcs,setSrcs]=useLS("ft_srcs",DEFAULT_SOURCES);
   const[nid,setNid]=useLS("ft_nid",1);
+  const[khataItems,setKhataItems]=useLS("ft_khata",[]);
+  const[khataId,setKhataId]=useLS("ft_khataid",1);
+  const[lang,setLang]=useLS("ft_lang","en");
+  const T=LANGS[lang]||LANGS.en;
+
   const[view,setView]=useState("dashboard");
   const[period,setPeriod]=useState(null);
   const[showForm,setShowForm]=useState(false);
+  const[showKhataForm,setShowKhataForm]=useState(false);
+  const[showLangPicker,setShowLangPicker]=useState(false);
   const[topPeriod,setTopPeriod]=useState(null);
   const[confirmId,setConfirmId]=useState(null);
-  const[editId,setEditId]=useState(null); // null = add new, number = editing
+  const[confirmKhataId,setConfirmKhataId]=useState(null);
+  const[settleConfirmId,setSettleConfirmId]=useState(null);
+  const[editId,setEditId]=useState(null);
   const[ftype,setFtype]=useState("debit");
   const[selDate,setSelDate]=useState(todayStr());
   const[form,setForm]=useState(EMPTY_FORM);
+  const[khataForm,setKhataForm]=useState(EMPTY_KHATA);
+  const[khataTab,setKhataTab]=useState("receivable");
 
   const totalIn=useMemo(()=>txns.filter(t=>t.type==="credit").reduce((s,t)=>s+t.amount,0),[txns]);
   const totalOut=useMemo(()=>txns.filter(t=>t.type==="debit").reduce((s,t)=>s+t.amount,0),[txns]);
   const balance=totalIn-totalOut;
   const todayOut=txns.filter(t=>t.date===todayStr()&&t.type==="debit").reduce((s,t)=>s+t.amount,0);
 
+  const totalReceivable=useMemo(()=>khataItems.filter(k=>k.type==="receivable"&&k.status==="pending").reduce((s,k)=>s+k.amount,0),[khataItems]);
+  const totalPayable=useMemo(()=>khataItems.filter(k=>k.type==="payable"&&k.status==="pending").reduce((s,k)=>s+k.amount,0),[khataItems]);
+
   const filtered=useMemo(()=>{
     const now=new Date(selDate);
     return txns.filter(t=>{
       const d=new Date(t.date);
-      if(period==="daily")return t.date===selDate;
-      if(period==="weekly"){const r=getWeek(selDate);return t.date>=r.start&&t.date<=r.end}
-      if(period==="monthly")return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
-      if(period==="yearly")return d.getFullYear()===now.getFullYear();
+      if(period==="Daily")return t.date===selDate;
+      if(period==="Weekly"){const r=getWeek(selDate);return t.date>=r.start&&t.date<=r.end}
+      if(period==="Monthly")return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+      if(period==="Yearly")return d.getFullYear()===now.getFullYear();
       return true;
     });
   },[txns,period,selDate]);
@@ -93,93 +278,75 @@ function App(){
     if(saveRate<20&&rIn>0)tips.push("Saving rate is "+saveRate+"%. Aim for 20%+ for financial security.");
     if(saveRate>=30)tips.push("Great! You're saving "+saveRate+"% of your income this period.");
     if(rOut>rIn&&rIn>0)tips.push("You spent more than you earned this period. Review largest expenses.");
+    if(totalReceivable>0)tips.push("You have "+fmt(totalReceivable)+" pending to receive. Follow up in Khata tab.");
+    if(totalPayable>0)tips.push("You have "+fmt(totalPayable)+" pending to pay. Check Khata tab.");
     return tips.length>0?tips:["Keep tracking! Insights will appear as you add transactions."];
-  },[catBreak,saveRate,rIn,rOut]);
+  },[catBreak,saveRate,rIn,rOut,totalReceivable,totalPayable]);
 
-  // Open form for new entry
-  const openAdd=()=>{
-    setEditId(null);
-    setFtype("debit");
-    setForm(EMPTY_FORM);
-    setShowForm(true);
-  };
-
-  // Open form pre-filled for editing
-  const openEdit=(t)=>{
-    setEditId(t.id);
-    setFtype(t.type);
-    setForm({
-      amount:String(t.amount),
-      category:t.category||"Groceries",
-      source:t.source||"Salary",
-      date:t.date,
-      note:t.note||"",
-      customCat:"",
-      customSrc:""
-    });
-    setShowForm(true);
-  };
-
-  const handleSave=()=>{
+  const handleAdd=()=>{
     const amt=parseFloat(form.amount);
     if(!amt||isNaN(amt)||amt<=0)return;
     let fc=form.category,fs=form.source;
-    if(ftype==="debit"&&form.category==="Other"&&form.customCat.trim()){
-      fc=form.customCat.trim();
-      if(!cats.includes(fc))setCats(p=>[...p.filter(x=>x!=="Other"),fc,"Other"]);
-    }
-    if(ftype==="credit"&&form.source==="Other"&&form.customSrc.trim()){
-      fs=form.customSrc.trim();
-      if(!srcs.includes(fs))setSrcs(p=>[...p.filter(x=>x!=="Other"),fs,"Other"]);
-    }
+    if(ftype==="debit"&&form.category==="Other"&&form.customCat.trim()){fc=form.customCat.trim();if(!cats.includes(fc))setCats(p=>[...p.filter(x=>x!=="Other"),fc,"Other"]);}
+    if(ftype==="credit"&&form.source==="Other"&&form.customSrc.trim()){fs=form.customSrc.trim();if(!srcs.includes(fs))setSrcs(p=>[...p.filter(x=>x!=="Other"),fs,"Other"]);}
     if(editId!==null){
-      // Update existing
       setTxns(p=>p.map(t=>t.id===editId?{...t,type:ftype,amount:amt,date:form.date,note:form.note,...(ftype==="debit"?{category:fc,source:undefined}:{source:fs,category:undefined})}:t).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id));
     } else {
-      // Add new
       const txn={id:nid,type:ftype,amount:amt,date:form.date,note:form.note,...(ftype==="debit"?{category:fc}:{source:fs})};
       setTxns(p=>[...p,txn].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id));
       setNid(n=>n+1);
     }
-    setForm(EMPTY_FORM);
-    setShowForm(false);
-    setEditId(null);
+    setForm(EMPTY_FORM);setShowForm(false);setEditId(null);
+  };
+
+  const handleAddKhata=()=>{
+    const amt=parseFloat(khataForm.amount);
+    if(!khataForm.name.trim()||!amt||isNaN(amt)||amt<=0)return;
+    const item={id:khataId,type:khataForm.type,name:khataForm.name.trim(),amount:amt,dueDate:khataForm.dueDate||"",description:khataForm.description||"",status:"pending",createdDate:todayStr()};
+    setKhataItems(p=>[...p,item]);
+    setKhataId(n=>n+1);
+    setKhataForm(EMPTY_KHATA);
+    setShowKhataForm(false);
+  };
+
+  const settleKhata=(id)=>{
+    const item=khataItems.find(k=>k.id===id);
+    if(!item)return;
+    // Auto add to transactions
+    const txn={
+      id:nid,
+      type:item.type==="receivable"?"credit":"debit",
+      amount:item.amount,
+      date:todayStr(),
+      note:T.autoAdded+" — "+item.name,
+      ...(item.type==="receivable"?{source:"Friends"}:{category:"Other"})
+    };
+    setTxns(p=>[...p,txn].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id));
+    setNid(n=>n+1);
+    setKhataItems(p=>p.map(k=>k.id===id?{...k,status:"settled",settledDate:todayStr()}:k));
+    setSettleConfirmId(null);
   };
 
   const delTxn=(id)=>{setTxns(p=>p.filter(t=>t.id!==id));setConfirmId(null);};
+  const delKhata=(id)=>{setKhataItems(p=>p.filter(k=>k.id!==id));setConfirmKhataId(null);};
+
+  const openAdd=()=>{setEditId(null);setFtype("debit");setForm(EMPTY_FORM);setShowForm(true);};
+  const openEdit=(t)=>{setEditId(t.id);setFtype(t.type);setForm({amount:String(t.amount),category:t.category||"Groceries",source:t.source||"Salary",date:t.date,note:t.note||"",customCat:"",customSrc:""});setShowForm(true);};
 
   const exportData=()=>{
-    const data={transactions:txns,categories:cats,sources:srcs,nextId:nid,exportedAt:new Date().toISOString()};
+    const data={transactions:txns,categories:cats,sources:srcs,nextId:nid,khataItems,khataId,exportedAt:new Date().toISOString()};
     const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-    a.href=url;
-    a.download="fintrack-backup-"+todayStr()+".json";
-    a.click();
-    URL.revokeObjectURL(url);
+    const a=document.createElement("a");a.href=url;a.download="fintrack-backup-"+todayStr()+".json";a.click();URL.revokeObjectURL(url);
+  };
+  const importData=(e)=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=(ev)=>{try{const data=JSON.parse(ev.target.result);if(!data.transactions)return alert("Invalid file.");setTxns(data.transactions||[]);setCats(data.categories||DEFAULT_CATEGORIES);setSrcs(data.sources||DEFAULT_SOURCES);setNid(data.nextId||1);if(data.khataItems)setKhataItems(data.khataItems);if(data.khataId)setKhataId(data.khataId);alert("Restored!");}catch{alert("Invalid file.");}};
+    reader.readAsText(file);e.target.value="";
   };
 
-  const importData=(e)=>{
-    const file=e.target.files[0];
-    if(!file)return;
-    const reader=new FileReader();
-    reader.onload=(ev)=>{
-      try{
-        const data=JSON.parse(ev.target.result);
-        if(!data.transactions)return alert("Invalid backup file.");
-        if(confirm("This will replace all your current data. Continue?")){
-          setTxns(data.transactions||[]);
-          setCats(data.categories||DEFAULT_CATEGORIES);
-          setSrcs(data.sources||DEFAULT_SOURCES);
-          setNid(data.nextId||1);
-          alert("Data restored successfully!");
-        }
-      }catch{alert("Could not read file. Please use a valid Fintrack backup.");}
-    };
-    reader.readAsText(file);
-    e.target.value="";
-  };
-  const recent=[...txns].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id).slice(0,10);
+  const recent=[...txns].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,10);
   const showCC=ftype==="debit"&&form.category==="Other";
   const showCS=ftype==="credit"&&form.source==="Other";
   const isEditing=editId!==null;
@@ -188,13 +355,13 @@ function App(){
   const inpHL={...inp,border:"1px solid "+C.accent};
   const card={background:C.card,borderRadius:"14px",border:"1px solid "+C.border,padding:"18px",marginBottom:"14px"};
   const lbl={fontSize:"11px",color:C.muted,fontWeight:500,marginBottom:"5px",display:"block"};
+  const periodLabel=(p)=>p==="Daily"?T.daily:p==="Weekly"?T.weekly:p==="Monthly"?T.monthly:T.yearly;
 
-  // Edit + Delete buttons shown on each row
   const ActionBtns=({t})=>confirmId===t.id
     ?h("div",{style:{display:"flex",alignItems:"center",gap:"4px"}},
-        h("span",{style:{fontSize:"11px",color:C.muted}},"Delete?"),
-        h("button",{onClick:()=>delTxn(t.id),style:{background:C.red,border:"none",color:"#fff",cursor:"pointer",fontSize:"11px",padding:"4px 10px",borderRadius:"6px",fontWeight:700}},"Yes"),
-        h("button",{onClick:()=>setConfirmId(null),style:{background:C.border,border:"none",color:C.text,cursor:"pointer",fontSize:"11px",padding:"4px 10px",borderRadius:"6px",fontWeight:700}},"No")
+        h("span",{style:{fontSize:"11px",color:C.muted}},T.deleteQ),
+        h("button",{onClick:()=>delTxn(t.id),style:{background:C.red,border:"none",color:"#fff",cursor:"pointer",fontSize:"11px",padding:"4px 10px",borderRadius:"6px",fontWeight:700}},T.yes),
+        h("button",{onClick:()=>setConfirmId(null),style:{background:C.border,border:"none",color:C.text,cursor:"pointer",fontSize:"11px",padding:"4px 10px",borderRadius:"6px",fontWeight:700}},T.no)
       )
     :h("div",{style:{display:"flex",alignItems:"center",gap:"4px"}},
         h("button",{onClick:()=>openEdit(t),style:{background:"rgba(108,99,255,0.12)",border:"none",color:C.accent,cursor:"pointer",fontSize:"12px",padding:"4px 8px",borderRadius:"6px",fontWeight:600}},"✏️"),
@@ -205,7 +372,7 @@ function App(){
     h("div",{style:{display:"flex",alignItems:"center",gap:"10px",flex:1,minWidth:0}},
       h("div",{style:{width:"36px",height:"36px",borderRadius:"10px",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"15px",background:t.type==="credit"?"rgba(34,197,94,0.12)":"rgba(239,68,68,0.1)",flexShrink:0}},getEmoji(t)),
       h("div",{style:{minWidth:0}},
-        h("div",{style:{fontSize:"13px",fontWeight:500,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},(t.type==="credit"?t.source:t.category),(t.note?h("span",{style:{display:"inline-block",padding:"1px 6px",borderRadius:"6px",fontSize:"10px",background:"rgba(108,99,255,0.12)",color:C.accent,marginLeft:"5px"}},t.note.slice(0,12)):null)),
+        h("div",{style:{fontSize:"13px",fontWeight:500,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},(t.type==="credit"?t.source:t.category),(t.note?h("span",{style:{display:"inline-block",padding:"1px 6px",borderRadius:"6px",fontSize:"10px",background:"rgba(108,99,255,0.12)",color:C.accent,marginLeft:"5px"}},t.note.slice(0,14)):null)),
         h("div",{style:{fontSize:"11px",color:C.muted,marginTop:"2px"}},fmtDate(t.date))
       )
     ),
@@ -215,328 +382,370 @@ function App(){
     )
   );
 
-  const navItems=[{id:"dashboard",icon:"🏠",label:"Home"},{id:"transactions",icon:"📋",label:"History"},{id:"reports",icon:"📊",label:"Reports"},{id:"insights",icon:"💡",label:"Insights"}];
+  const TxnGroup=({list,actions=true})=>{
+    const sorted=[...list].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+    const rows=[];let lastDate=null;
+    sorted.forEach(t=>{
+      if(t.date!==lastDate){lastDate=t.date;rows.push(h("div",{key:"hdr-"+t.date,style:{fontSize:"11px",fontWeight:700,color:C.accent,letterSpacing:"0.06em",textTransform:"uppercase",padding:"10px 0 4px",borderBottom:"1px solid rgba(108,99,255,0.3)"}},fmtDate(t.date)));}
+      rows.push(h(TxnRow,{key:t.id,t,actions}));
+    });
+    return rows;
+  };
+
+  const KhataCard=({item})=>{
+    const isPending=item.status==="pending";
+    const isRec=item.type==="receivable";
+    return h("div",{style:{background:C.bg,borderRadius:"12px",padding:"14px",marginBottom:"10px",border:"1px solid "+(isPending?(isRec?"rgba(34,197,94,0.25)":"rgba(239,68,68,0.25)"):C.border)}},
+      h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"6px"}},
+        h("div",null,
+          h("div",{style:{fontSize:"14px",fontWeight:700,color:C.text}},item.name),
+          item.description&&h("div",{style:{fontSize:"12px",color:C.muted,marginTop:"2px"}},item.description),
+          item.dueDate&&h("div",{style:{fontSize:"11px",color:C.yellow,marginTop:"2px"}},"📅 "+fmtDate(item.dueDate)),
+          h("div",{style:{fontSize:"11px",color:C.muted,marginTop:"2px"}},"Added: "+fmtDate(item.createdDate)),
+          !isPending&&h("div",{style:{fontSize:"11px",color:C.green,marginTop:"2px"}},T.settledOn+": "+fmtDate(item.settledDate))
+        ),
+        h("div",{style:{textAlign:"right"}},
+          h("div",{style:{fontSize:"16px",fontWeight:700,color:isRec?C.green:C.red}},(isRec?"+":"-")+fmt(item.amount)),
+          h("div",{style:{fontSize:"10px",fontWeight:600,padding:"2px 8px",borderRadius:"10px",marginTop:"4px",background:isPending?"rgba(245,158,11,0.15)":"rgba(34,197,94,0.12)",color:isPending?C.yellow:C.green}},isPending?T.pending:T.settled)
+        )
+      ),
+      isPending&&h("div",{style:{display:"flex",gap:"8px",marginTop:"8px"}},
+        settleConfirmId===item.id
+          ?h("div",{style:{display:"flex",alignItems:"center",gap:"8px"}},
+              h("span",{style:{fontSize:"12px",color:C.muted}},T.settleQ),
+              h("button",{onClick:()=>settleKhata(item.id),style:{background:C.green,border:"none",color:"#fff",cursor:"pointer",fontSize:"12px",padding:"6px 14px",borderRadius:"8px",fontWeight:700}},T.yes),
+              h("button",{onClick:()=>setSettleConfirmId(null),style:{background:C.border,border:"none",color:C.text,cursor:"pointer",fontSize:"12px",padding:"6px 14px",borderRadius:"8px",fontWeight:700}},T.no)
+            )
+          :h("div",{style:{display:"flex",gap:"8px"}},
+              h("button",{onClick:()=>setSettleConfirmId(item.id),style:{flex:1,background:isRec?"rgba(34,197,94,0.12)":"rgba(239,68,68,0.1)",border:"1px solid "+(isRec?"rgba(34,197,94,0.3)":"rgba(239,68,68,0.25)"),color:isRec?C.green:C.red,borderRadius:"8px",padding:"7px",fontSize:"12px",fontWeight:700,cursor:"pointer"}},T.settle),
+              confirmKhataId===item.id
+                ?h("div",{style:{display:"flex",gap:"6px",alignItems:"center"}},
+                    h("button",{onClick:()=>delKhata(item.id),style:{background:C.red,border:"none",color:"#fff",cursor:"pointer",fontSize:"11px",padding:"4px 10px",borderRadius:"6px",fontWeight:700}},T.yes),
+                    h("button",{onClick:()=>setConfirmKhataId(null),style:{background:C.border,border:"none",color:C.text,cursor:"pointer",fontSize:"11px",padding:"4px 10px",borderRadius:"6px",fontWeight:700}},T.no)
+                  )
+                :h("button",{onClick:()=>setConfirmKhataId(item.id),style:{background:"rgba(239,68,68,0.1)",border:"none",color:C.red,borderRadius:"8px",padding:"7px 10px",fontSize:"12px",cursor:"pointer"}},"🗑️")
+            )
+      )
+    );
+  };
+
+  const navItems=[{id:"dashboard",icon:"🏠",label:T.home},{id:"transactions",icon:"📋",label:T.history},{id:"reports",icon:"📊",label:T.reports},{id:"khata",icon:"📒",label:T.khata},{id:"insights",icon:"💡",label:"Insights"}];
 
   return h("div",{style:{minHeight:"100dvh",background:C.bg,color:C.text,fontFamily:"'Inter',system-ui,sans-serif",paddingBottom:"72px"}},
 
     // HEADER
-    h("div",{style:{background:C.card,borderBottom:"1px solid "+C.border,padding:"14px 18px",display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0,zIndex:10}},
-      h("span",{style:{fontSize:"17px",fontWeight:700,color:C.accent}},"💳 Fintrack"),
-      h("span",{style:{fontSize:"13px",fontWeight:600,padding:"5px 12px",borderRadius:"20px",background:balance>=0?"rgba(34,197,94,0.12)":"rgba(239,68,68,0.12)",color:balance>=0?C.green:C.red}},(balance>=0?"+":"")+fmt(balance))
-    ),
-
-    // DASHBOARD
-    view==="dashboard"&&h("div",{style:{padding:"18px 14px",maxWidth:"480px",margin:"0 auto"}},
-      h("div",{style:card},
-        h("div",{style:{fontSize:"11px",color:C.muted,fontWeight:500,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"8px"}},"Total Balance"),
-        h("div",{style:{fontSize:"30px",fontWeight:700,letterSpacing:"-1px",color:balance>=0?C.green:C.red}},fmt(balance)),
-        h("div",{style:{fontSize:"12px",color:C.muted,marginTop:"5px"}},"Spent today: "+fmt(todayOut))
-      ),
-      h("div",{style:{display:"flex",gap:"12px",marginBottom:"14px"}},
-        h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"14px",borderTop:"3px solid "+C.green}},
-          h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"4px"}},"Total In"),
-          h("div",{style:{fontSize:"18px",fontWeight:700,color:C.green}},fmt(totalIn))
-        ),
-        h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"14px",borderTop:"3px solid "+C.red}},
-          h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"4px"}},"Total Out"),
-          h("div",{style:{fontSize:"18px",fontWeight:700,color:C.red}},fmt(totalOut))
-        )
-      ),
-      h("div",{style:card},
-        h("div",{style:{fontSize:"15px",fontWeight:700,marginBottom:"10px"}},"Recent"),
-        recent.length===0?h("div",{style:{color:C.muted,fontSize:"14px",textAlign:"center",padding:"24px 0"}},"No transactions yet. Tap + to add one."):
-        (()=>{
-          const rows=[];let lastDate=null;
-          recent.forEach(t=>{
-            if(t.date!==lastDate){
-              lastDate=t.date;
-              rows.push(h("div",{key:"hdr-"+t.date,style:{fontSize:"11px",fontWeight:700,color:C.accent,letterSpacing:"0.06em",textTransform:"uppercase",padding:"10px 0 4px",marginBottom:"2px",borderBottom:"1px solid rgba(108,99,255,0.3)"}},fmtDate(t.date)));
-            }
-            rows.push(h(TxnRow,{key:t.id,t}));
-          });
-          return rows;
-        })()
+    h("div",{style:{background:C.card,borderBottom:"1px solid "+C.border,padding:"12px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0,zIndex:10}},
+      h("span",{style:{fontSize:"16px",fontWeight:700,color:C.accent}},"💳 "+T.appName),
+      h("div",{style:{display:"flex",alignItems:"center",gap:"8px"}},
+        h("button",{onClick:()=>setShowLangPicker(true),style:{background:"rgba(108,99,255,0.12)",border:"none",color:C.accent,borderRadius:"8px",padding:"4px 10px",fontSize:"13px",cursor:"pointer"}},LANGS[lang].flag+" "+LANGS[lang].name),
+        h("button",{onClick:()=>setView("about"),style:{background:"rgba(108,99,255,0.12)",border:"none",color:C.accent,borderRadius:"8px",padding:"4px 10px",fontSize:"13px",cursor:"pointer"}},"ℹ️"),
+        h("span",{style:{fontSize:"12px",fontWeight:600,padding:"4px 10px",borderRadius:"16px",background:balance>=0?"rgba(34,197,94,0.12)":"rgba(239,68,68,0.12)",color:balance>=0?C.green:C.red}},(balance>=0?"+":"")+fmt(balance))
       )
     ),
 
-    // BACKUP BAR on dashboard
-    view==="dashboard"&&h("div",{style:{maxWidth:"480px",margin:"0 auto",padding:"0 14px 4px"}},
-      h("div",{style:{display:"flex",gap:"10px"}},
-        h("button",{onClick:exportData,style:{flex:1,background:"rgba(34,197,94,0.1)",border:"1px solid rgba(34,197,94,0.3)",borderRadius:"12px",padding:"12px",color:C.green,fontWeight:700,fontSize:"13px",cursor:"pointer"}},
-          "📤 Export Backup"
+    // LANGUAGE PICKER
+    showLangPicker&&h("div",{onClick:()=>setShowLangPicker(false),style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:40}},
+      h("div",{onClick:e=>e.stopPropagation(),style:{background:C.card,borderRadius:"16px",padding:"20px",width:"280px",border:"1px solid "+C.border}},
+        h("div",{style:{fontSize:"15px",fontWeight:700,marginBottom:"16px",textAlign:"center"}},T.selectLang),
+        Object.entries(LANGS).map(([code,l])=>h("button",{key:code,onClick:()=>{setLang(code);setShowLangPicker(false);},style:{width:"100%",background:lang===code?"rgba(108,99,255,0.15)":C.bg,border:"1px solid "+(lang===code?C.accent:C.border),borderRadius:"10px",padding:"12px 16px",color:lang===code?C.accent:C.text,fontSize:"14px",fontWeight:lang===code?700:400,cursor:"pointer",marginBottom:"8px",textAlign:"left"}},l.flag+" "+l.name))
+      )
+    ),
+
+    // DASHBOARD
+    view==="dashboard"&&h("div",{style:{padding:"16px 14px",maxWidth:"480px",margin:"0 auto"}},
+      h("div",{style:card},
+        h("div",{style:{fontSize:"11px",color:C.muted,fontWeight:500,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"6px"}},T.totalBalance),
+        h("div",{style:{fontSize:"30px",fontWeight:700,color:balance>=0?C.green:C.red}},fmt(balance)),
+        h("div",{style:{fontSize:"12px",color:C.muted,marginTop:"4px"}},T.spentToday+": "+fmt(todayOut))
+      ),
+      h("div",{style:{display:"flex",gap:"10px",marginBottom:"14px"}},
+        h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"14px",borderTop:"3px solid "+C.green}},
+          h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"4px"}},T.totalIn),
+          h("div",{style:{fontSize:"18px",fontWeight:700,color:C.green}},fmt(totalIn))
         ),
-        h("label",{style:{flex:1,background:"rgba(108,99,255,0.1)",border:"1px solid rgba(108,99,255,0.3)",borderRadius:"12px",padding:"12px",color:C.accent,fontWeight:700,fontSize:"13px",cursor:"pointer",textAlign:"center",display:"block"}},
-          "📥 Restore Backup",
-          h("input",{type:"file",accept:".json",onChange:importData,style:{display:"none"}})
+        h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"14px",borderTop:"3px solid "+C.red}},
+          h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"4px"}},T.totalOut),
+          h("div",{style:{fontSize:"18px",fontWeight:700,color:C.red}},fmt(totalOut))
         )
+      ),
+      // Khata summary on dashboard
+      (totalReceivable>0||totalPayable>0)&&h("div",{style:{display:"flex",gap:"10px",marginBottom:"14px"}},
+        totalReceivable>0&&h("div",{onClick:()=>setView("khata"),style:{flex:1,background:"rgba(34,197,94,0.07)",borderRadius:"12px",border:"1px solid rgba(34,197,94,0.2)",padding:"12px",cursor:"pointer"}},
+          h("div",{style:{fontSize:"10px",color:C.green,fontWeight:600,marginBottom:"3px"}},T.totalReceivable),
+          h("div",{style:{fontSize:"16px",fontWeight:700,color:C.green}},fmt(totalReceivable))
+        ),
+        totalPayable>0&&h("div",{onClick:()=>setView("khata"),style:{flex:1,background:"rgba(239,68,68,0.07)",borderRadius:"12px",border:"1px solid rgba(239,68,68,0.2)",padding:"12px",cursor:"pointer"}},
+          h("div",{style:{fontSize:"10px",color:C.red,fontWeight:600,marginBottom:"3px"}},T.totalPayable),
+          h("div",{style:{fontSize:"16px",fontWeight:700,color:C.red}},fmt(totalPayable))
+        )
+      ),
+      h("div",{style:card},
+        h("div",{style:{fontSize:"14px",fontWeight:700,marginBottom:"10px"}},T.recent),
+        recent.length===0?h("div",{style:{color:C.muted,fontSize:"14px",textAlign:"center",padding:"24px 0"}},T.noTxns):
+        h(TxnGroup,{list:recent})
+      ),
+      h("div",{style:{display:"flex",gap:"10px",marginBottom:"14px"}},
+        h("button",{onClick:exportData,style:{flex:1,background:"rgba(34,197,94,0.1)",border:"1px solid rgba(34,197,94,0.3)",borderRadius:"12px",padding:"12px",color:C.green,fontWeight:700,fontSize:"13px",cursor:"pointer"}},T.exportBackup),
+        h("label",{style:{flex:1,background:"rgba(108,99,255,0.1)",border:"1px solid rgba(108,99,255,0.3)",borderRadius:"12px",padding:"12px",color:C.accent,fontWeight:700,fontSize:"13px",cursor:"pointer",textAlign:"center",display:"block"}},
+          T.restoreBackup,h("input",{type:"file",accept:".json",onChange:importData,style:{display:"none"}})
+        )
+      ),
+      h("div",{style:{textAlign:"center",padding:"12px 0 4px"},onClick:()=>setView("about")},
+        h("span",{style:{fontSize:"11px",color:C.muted}},"Built with ❤️ by "),
+        h("span",{style:{fontSize:"11px",color:C.accent,fontWeight:700,cursor:"pointer"}},"Pixel Flash")
       )
     ),
 
     // HISTORY
-    view==="transactions"&&h("div",{style:{padding:"18px 14px",maxWidth:"480px",margin:"0 auto"}},
-      h("div",{style:{fontSize:"15px",fontWeight:700,marginBottom:"14px"}},"All Transactions"),
+    view==="transactions"&&h("div",{style:{padding:"16px 14px",maxWidth:"480px",margin:"0 auto"}},
+      h("div",{style:{fontSize:"15px",fontWeight:700,marginBottom:"14px"}},T.allTxns),
       h("div",{style:card},
-        txns.length===0?h("div",{style:{color:C.muted,fontSize:"14px",textAlign:"center",padding:"24px 0"}},"No transactions yet."):
-        (()=>{
-          const sorted=[...txns].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
-          const rows=[];let lastDate=null;
-          sorted.forEach(t=>{
-            if(t.date!==lastDate){
-              lastDate=t.date;
-              rows.push(h("div",{key:"hdr-"+t.date,style:{fontSize:"11px",fontWeight:700,color:C.accent,letterSpacing:"0.06em",textTransform:"uppercase",padding:"10px 0 4px",marginBottom:"2px",borderBottom:"1px solid rgba(108,99,255,0.3)"}},fmtDate(t.date)));
-            }
-            rows.push(h(TxnRow,{key:t.id,t}));
-          });
-          return rows;
-        })()
+        txns.length===0?h("div",{style:{color:C.muted,fontSize:"14px",textAlign:"center",padding:"24px 0"}},T.noTxns):
+        h(TxnGroup,{list:txns})
       )
     ),
 
     // REPORTS
-    view==="reports"&&h("div",{style:{padding:"18px 14px",maxWidth:"480px",margin:"0 auto"}},
-      h("div",{style:{fontSize:"15px",fontWeight:700,marginBottom:"14px"}},"Reports"),
-
-      // 4 TABS
-      h("div",{style:{display:"flex",gap:"6px",marginBottom:"18px"}},
-        ["Daily","Weekly","Monthly","Yearly"].map(p=>h("button",{key:p,onClick:()=>setPeriod(p),style:{flex:1,padding:"8px 4px",borderRadius:"10px",border:"1px solid "+(period===p?C.accent:C.border),background:period===p?"rgba(108,99,255,0.15)":"transparent",color:period===p?C.accent:C.muted,fontWeight:700,fontSize:"12px",cursor:"pointer"}},p))
+    view==="reports"&&h("div",{style:{padding:"16px 14px",maxWidth:"480px",margin:"0 auto"}},
+      h("div",{style:{fontSize:"15px",fontWeight:700,marginBottom:"14px"}},T.reports),
+      h("div",{style:{display:"flex",gap:"6px",marginBottom:"16px"}},
+        [T.daily,T.weekly,T.monthly,T.yearly].map((label,i)=>{
+          const codes=["Daily","Weekly","Monthly","Yearly"];
+          const p=codes[i];
+          return h("button",{key:p,onClick:()=>setPeriod(period===p?null:p),style:{flex:1,padding:"8px 4px",borderRadius:"10px",border:"1px solid "+(period===p?C.accent:C.border),background:period===p?"rgba(108,99,255,0.15)":"transparent",color:period===p?C.accent:C.muted,fontWeight:700,fontSize:"12px",cursor:"pointer"}},label);
+        })
       ),
-
-      // NO TAB SELECTED
-      !period&&h("div",{style:{color:C.muted,fontSize:"14px",textAlign:"center",padding:"40px 0"}},"👆 Select a period above to view report"),
-
-      // REPORT CONTENT
+      !period&&h("div",{style:{color:C.muted,fontSize:"14px",textAlign:"center",padding:"40px 0"}},"👆 "+T.selectPeriod),
       period&&(()=>{
-        const now=new Date();
-        const ts=todayStr();
-        const wr=getWeek(ts);
-        const match=(t)=>{
-          const d=new Date(t.date);
-          if(period==="Daily") return t.date===ts;
-          if(period==="Weekly") return t.date>=wr.start&&t.date<=wr.end;
-          if(period==="Monthly") return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
-          if(period==="Yearly") return d.getFullYear()===now.getFullYear();
-          return false;
-        };
+        const now=new Date();const ts=todayStr();const wr=getWeek(ts);
+        const match=(t)=>{const d=new Date(t.date);if(period==="Daily")return t.date===ts;if(period==="Weekly")return t.date>=wr.start&&t.date<=wr.end;if(period==="Monthly")return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();if(period==="Yearly")return d.getFullYear()===now.getFullYear();};
         const pTxns=txns.filter(match);
         const pIn=pTxns.filter(t=>t.type==="credit").reduce((s,t)=>s+t.amount,0);
         const pOut=pTxns.filter(t=>t.type==="debit").reduce((s,t)=>s+t.amount,0);
         const pBal=pIn-pOut;
         const pRate=pIn>0?((pIn-pOut)/pIn*100).toFixed(1):0;
         const pCatBreak=(()=>{const m={};pTxns.filter(t=>t.type==="debit").forEach(t=>{m[t.category]=(m[t.category]||0)+t.amount});return Object.entries(m).sort((a,b)=>b[1]-a[1])})();
-        const label=period==="Daily"?"Today":period==="Weekly"?"This Week":period==="Monthly"?"This Month":"This Year";
-
         return h("div",null,
-          // Summary cards
-          h("div",{style:{display:"flex",gap:"12px",marginBottom:"14px"}},
-            h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"14px",borderTop:"3px solid "+C.green}},
-              h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"4px"}},"Income"),
-              h("div",{style:{fontSize:"18px",fontWeight:700,color:C.green}},fmt(pIn))
-            ),
-            h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"14px",borderTop:"3px solid "+C.red}},
-              h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"4px"}},"Expenses"),
-              h("div",{style:{fontSize:"18px",fontWeight:700,color:C.red}},fmt(pOut))
-            )
+          h("div",{style:{marginBottom:"14px"}},
+            h("label",{style:lbl},T.date),
+            h("input",{type:"date",style:inp,value:selDate,onChange:e=>setSelDate(e.target.value)})
           ),
-          // Net balance
-          h("div",{style:{background:C.card,borderRadius:"14px",border:"1px solid "+C.border,padding:"16px",marginBottom:"14px"}},
-            h("div",{style:{fontSize:"11px",color:C.muted,fontWeight:500,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"6px"}},label+" Balance"),
+          h("div",{style:{display:"flex",gap:"10px",marginBottom:"14px"}},
+            h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"14px",borderTop:"3px solid "+C.green}},h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"4px"}},T.income),h("div",{style:{fontSize:"18px",fontWeight:700,color:C.green}},fmt(pIn))),
+            h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"14px",borderTop:"3px solid "+C.red}},h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"4px"}},T.expenses),h("div",{style:{fontSize:"18px",fontWeight:700,color:C.red}},fmt(pOut)))
+          ),
+          h("div",{style:card},
+            h("div",{style:{fontSize:"11px",color:C.muted,fontWeight:500,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"6px"}},periodLabel(period)+" "+T.netBalance),
             h("div",{style:{fontSize:"24px",fontWeight:700,color:pBal>=0?C.green:C.red}},(pBal>=0?"+":"")+fmt(pBal)),
-            h("div",{style:{fontSize:"12px",color:C.muted,marginTop:"4px"}},"Saving Rate: ",h("span",{style:{color:parseFloat(pRate)>=20?C.green:C.yellow,fontWeight:600}},pRate+"%"))
+            h("div",{style:{fontSize:"12px",color:C.muted,marginTop:"4px"}},T.savingRate+": ",h("span",{style:{color:parseFloat(pRate)>=20?C.green:C.yellow,fontWeight:600}},pRate+"%"))
           ),
-          // Grand total bar
           h("div",{style:{background:"rgba(108,99,255,0.07)",border:"1px solid rgba(108,99,255,0.25)",borderRadius:"14px",padding:"16px",marginBottom:"14px"}},
-            h("div",{style:{fontSize:"11px",color:C.accent,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"12px"}},"⭐ Grand Total — All Time"),
-            h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}},
-              h("span",{style:{fontSize:"13px",color:C.muted}},"Total Income"),
-              h("span",{style:{fontSize:"14px",fontWeight:700,color:C.green}},"+"+fmt(totalIn))
-            ),
-            h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}},
-              h("span",{style:{fontSize:"13px",color:C.muted}},"Total Expenses"),
-              h("span",{style:{fontSize:"14px",fontWeight:700,color:C.red}},"-"+fmt(totalOut))
-            ),
+            h("div",{style:{fontSize:"11px",color:C.accent,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"12px"}},T.grandTotal),
+            h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}},h("span",{style:{fontSize:"13px",color:C.muted}},T.totalExpenses),h("span",{style:{fontSize:"14px",fontWeight:700,color:C.red}},"-"+fmt(totalOut))),
+            h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}},h("span",{style:{fontSize:"13px",color:C.muted}},T.totalIncome),h("span",{style:{fontSize:"14px",fontWeight:700,color:C.green}},"+"+fmt(totalIn))),
             h("div",{style:{height:"1px",background:C.border,marginBottom:"8px"}}),
-            h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},
-              h("span",{style:{fontSize:"13px",fontWeight:700,color:C.text}},"Balance"),
-              h("span",{style:{fontSize:"18px",fontWeight:700,color:balance>=0?C.green:C.red}},(balance>=0?"+":"")+fmt(balance))
-            )
+            h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},h("span",{style:{fontSize:"13px",fontWeight:700,color:C.text}},T.balance),h("span",{style:{fontSize:"18px",fontWeight:700,color:balance>=0?C.green:C.red}},(balance>=0?"+":"")+fmt(balance)))
           ),
-          // Category breakdown
-          pCatBreak.length>0&&h("div",{style:{background:C.card,borderRadius:"14px",border:"1px solid "+C.border,padding:"18px",marginBottom:"14px"}},
-            h("div",{style:{fontSize:"11px",color:C.muted,fontWeight:500,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"12px"}},"Spending by Category"),
-            pCatBreak.map(([cat,amt])=>{
-              const pct=pOut>0?(amt/pOut*100):0;
-              return h("div",{key:cat,style:{marginBottom:"13px"}},
-                h("div",{style:{display:"flex",justifyContent:"space-between",fontSize:"13px"}},
-                  h("span",null,(catEmoji[cat]||"📦")+" "+cat),
-                  h("span",{style:{fontWeight:600}},fmt(amt)+" ",h("span",{style:{color:C.muted,fontWeight:400}},"("+pct.toFixed(0)+"%)"))
-                ),
-                h("div",{style:{height:"5px",borderRadius:"3px",background:C.border,marginTop:"5px",overflow:"hidden"}},
-                  h("div",{style:{height:"100%",borderRadius:"3px",background:C.accent,width:Math.min(pct,100)+"%"}})
-                )
-              );
-            })
+          pCatBreak.length>0&&h("div",{style:card},
+            h("div",{style:{fontSize:"11px",color:C.muted,fontWeight:500,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"12px"}},T.spendingByCat),
+            pCatBreak.map(([cat,amt])=>{const pct=pOut>0?(amt/pOut*100):0;return h("div",{key:cat,style:{marginBottom:"13px"}},h("div",{style:{display:"flex",justifyContent:"space-between",fontSize:"13px"}},h("span",null,(catEmoji[cat]||"📦")+" "+cat),h("span",{style:{fontWeight:600}},fmt(amt)+" ",h("span",{style:{color:C.muted,fontWeight:400}},"("+pct.toFixed(0)+"%)"))),h("div",{style:{height:"5px",borderRadius:"3px",background:C.border,marginTop:"5px",overflow:"hidden"}},h("div",{style:{height:"100%",borderRadius:"3px",background:C.accent,width:Math.min(pct,100)+"%"}})));})
           ),
-          // Transactions
-          h("div",{style:{fontSize:"14px",fontWeight:700,marginBottom:"10px"}},"Transactions"),
-          h("div",{style:{background:C.card,borderRadius:"14px",border:"1px solid "+C.border,padding:"18px",marginBottom:"14px"}},
-            pTxns.length===0?h("div",{style:{color:C.muted,fontSize:"14px",textAlign:"center",padding:"16px 0"}},"No transactions for this period."):
-            (()=>{
-              const sorted=[...pTxns].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
-              const rows=[];let lastDate=null;
-              sorted.forEach(t=>{
-                if(t.date!==lastDate){
-                  lastDate=t.date;
-                  rows.push(h("div",{key:"hdr-"+t.date,style:{fontSize:"11px",fontWeight:700,color:C.accent,letterSpacing:"0.06em",textTransform:"uppercase",padding:"10px 0 4px",marginBottom:"2px",borderBottom:"1px solid rgba(108,99,255,0.3)"}},fmtDate(t.date)));
-                }
-                rows.push(h(TxnRow,{key:t.id,t,actions:false}));
-              });
-              return rows;
-            })()
+          h("div",{style:{fontSize:"14px",fontWeight:700,marginBottom:"10px"}},T.transactions),
+          h("div",{style:card},
+            pTxns.length===0?h("div",{style:{color:C.muted,fontSize:"14px",textAlign:"center",padding:"16px 0"}},T.noTxnsPeriod):
+            h(TxnGroup,{list:pTxns,actions:false})
           )
         );
       })()
     ),
 
-    // INSIGHTS
-    view==="insights"&&h("div",{style:{padding:"18px 14px",maxWidth:"480px",margin:"0 auto"}},
-      h("div",{style:{fontSize:"15px",fontWeight:700,marginBottom:"14px"}},"Insights & Tips"),
-      h("div",{style:card},
-        h("div",{style:{fontSize:"11px",color:C.muted,fontWeight:500,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"12px"}},"Financial Health"),
-        h("div",{style:{display:"flex",justifyContent:"space-around"}},
-          [{label:"Income",val:fmt(totalIn),color:C.green},{label:"Expenses",val:fmt(totalOut),color:C.red},{label:"Saved",val:(totalIn>0?((balance/totalIn)*100).toFixed(0):0)+"%",color:C.accent}]
-          .map(item=>h("div",{key:item.label,style:{textAlign:"center"}},
-            h("div",{style:{fontSize:"15px",fontWeight:700,color:item.color}},item.val),
-            h("div",{style:{fontSize:"11px",color:C.muted,marginTop:"2px"}},item.label)
-          ))
+    // KHATA
+    view==="khata"&&h("div",{style:{padding:"16px 14px",maxWidth:"480px",margin:"0 auto"}},
+      h("div",{style:{fontSize:"15px",fontWeight:700,marginBottom:"6px"}},T.khataBook),
+      // Summary
+      h("div",{style:{display:"flex",gap:"10px",marginBottom:"14px"}},
+        h("div",{style:{flex:1,background:"rgba(34,197,94,0.07)",borderRadius:"12px",border:"1px solid rgba(34,197,94,0.2)",padding:"14px"}},
+          h("div",{style:{fontSize:"11px",color:C.green,fontWeight:600,marginBottom:"4px"}},T.totalReceivable),
+          h("div",{style:{fontSize:"20px",fontWeight:700,color:C.green}},fmt(totalReceivable))
+        ),
+        h("div",{style:{flex:1,background:"rgba(239,68,68,0.07)",borderRadius:"12px",border:"1px solid rgba(239,68,68,0.2)",padding:"14px"}},
+          h("div",{style:{fontSize:"11px",color:C.red,fontWeight:600,marginBottom:"4px"}},T.totalPayable),
+          h("div",{style:{fontSize:"20px",fontWeight:700,color:C.red}},fmt(totalPayable))
         )
       ),
-      h("div",{style:{fontSize:"15px",fontWeight:700,marginBottom:"10px"}},"Smart Tips"),
-      insights.map((tip,i)=>h("div",{key:i,style:{background:"rgba(108,99,255,0.07)",border:"1px solid rgba(108,99,255,0.18)",borderRadius:"12px",padding:"13px 15px",marginBottom:"10px"}},
-        h("div",{style:{fontSize:"15px",marginBottom:"5px"}},"💡"),
-        h("div",{style:{fontSize:"13px",lineHeight:"1.5"}},tip)
-      )),
-      h("div",{style:{fontSize:"14px",fontWeight:700,marginBottom:"10px"}},"🏆 Top Spending"),
-      h("div",{style:{display:"flex",gap:"6px",marginBottom:"12px"}},
-        ["Daily","Weekly","Monthly","Yearly"].map(p=>h("button",{key:p,onClick:()=>setTopPeriod(topPeriod===p?null:p),style:{flex:1,padding:"7px 4px",borderRadius:"10px",border:"1px solid "+(topPeriod===p?C.accent:C.border),background:topPeriod===p?"rgba(108,99,255,0.15)":"transparent",color:topPeriod===p?C.accent:C.muted,fontWeight:700,fontSize:"11px",cursor:"pointer"}},p))
+      // Tabs
+      h("div",{style:{display:"flex",gap:"8px",marginBottom:"14px"}},
+        h("button",{onClick:()=>setKhataTab("receivable"),style:{flex:1,padding:"9px",borderRadius:"10px",border:"1px solid "+(khataTab==="receivable"?C.green:C.border),background:khataTab==="receivable"?"rgba(34,197,94,0.12)":"transparent",color:khataTab==="receivable"?C.green:C.muted,fontWeight:700,fontSize:"13px",cursor:"pointer"}},T.receivables),
+        h("button",{onClick:()=>setKhataTab("payable"),style:{flex:1,padding:"9px",borderRadius:"10px",border:"1px solid "+(khataTab==="payable"?C.red:C.border),background:khataTab==="payable"?"rgba(239,68,68,0.1)":"transparent",color:khataTab==="payable"?C.red:C.muted,fontWeight:700,fontSize:"13px",cursor:"pointer"}},T.payables)
       ),
-      !topPeriod&&h("div",{style:{color:C.muted,fontSize:"13px",textAlign:"center",padding:"16px 0"}},"👆 Select a period to see top spending"),
+      // Add button
+      h("button",{onClick:()=>{setKhataForm({...EMPTY_KHATA,type:khataTab});setShowKhataForm(true);},style:{width:"100%",background:"rgba(108,99,255,0.12)",border:"1px solid rgba(108,99,255,0.25)",borderRadius:"12px",padding:"12px",color:C.accent,fontWeight:700,fontSize:"13px",cursor:"pointer",marginBottom:"14px"}},khataTab==="receivable"?T.addReceivable:T.addPayable),
+      // Pending list
+      h("div",{style:{fontSize:"12px",color:C.muted,fontWeight:600,marginBottom:"8px",textTransform:"uppercase",letterSpacing:"0.06em"}},T.pending),
+      khataItems.filter(k=>k.type===khataTab&&k.status==="pending").length===0
+        ?h("div",{style:{color:C.muted,fontSize:"14px",textAlign:"center",padding:"20px 0"}},khataTab==="receivable"?T.noReceivables:T.noPayables)
+        :khataItems.filter(k=>k.type===khataTab&&k.status==="pending").map(item=>h(KhataCard,{key:item.id,item})),
+      // Settled list
+      khataItems.filter(k=>k.type===khataTab&&k.status==="settled").length>0&&h("div",null,
+        h("div",{style:{fontSize:"12px",color:C.muted,fontWeight:600,marginBottom:"8px",marginTop:"8px",textTransform:"uppercase",letterSpacing:"0.06em"}},T.settled),
+        khataItems.filter(k=>k.type===khataTab&&k.status==="settled").map(item=>h(KhataCard,{key:item.id,item}))
+      )
+    ),
+
+    // INSIGHTS
+    view==="insights"&&h("div",{style:{padding:"16px 14px",maxWidth:"480px",margin:"0 auto"}},
+      h("div",{style:{fontSize:"15px",fontWeight:700,marginBottom:"14px"}},T.insights),
+      h("div",{style:card},
+        h("div",{style:{fontSize:"11px",color:C.muted,fontWeight:500,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"12px"}},T.financialHealth),
+        h("div",{style:{display:"flex",justifyContent:"space-around"}},
+          [{label:T.income,val:fmt(totalIn),color:C.green},{label:T.expenses,val:fmt(totalOut),color:C.red},{label:"Saved",val:(totalIn>0?((balance/totalIn)*100).toFixed(0):0)+"%",color:C.accent}]
+          .map(item=>h("div",{key:item.label,style:{textAlign:"center"}},h("div",{style:{fontSize:"14px",fontWeight:700,color:item.color}},item.val),h("div",{style:{fontSize:"11px",color:C.muted,marginTop:"2px"}},item.label)))
+        )
+      ),
+      h("div",{style:{fontSize:"14px",fontWeight:700,marginBottom:"10px"}},T.smartTips),
+      insights.map((tip,i)=>h("div",{key:i,style:{background:"rgba(108,99,255,0.07)",border:"1px solid rgba(108,99,255,0.18)",borderRadius:"12px",padding:"13px 15px",marginBottom:"10px"}},h("div",{style:{fontSize:"15px",marginBottom:"5px"}},"💡"),h("div",{style:{fontSize:"13px",lineHeight:"1.5"}},tip))),
+      h("div",{style:{fontSize:"14px",fontWeight:700,marginBottom:"10px",marginTop:"6px"}},T.topSpending),
+      h("div",{style:{display:"flex",gap:"6px",marginBottom:"12px"}},
+        [T.daily,T.weekly,T.monthly,T.yearly].map((label,i)=>{
+          const codes=["Daily","Weekly","Monthly","Yearly"];const p=codes[i];
+          return h("button",{key:p,onClick:()=>setTopPeriod(topPeriod===p?null:p),style:{flex:1,padding:"7px 4px",borderRadius:"10px",border:"1px solid "+(topPeriod===p?C.accent:C.border),background:topPeriod===p?"rgba(108,99,255,0.15)":"transparent",color:topPeriod===p?C.accent:C.muted,fontWeight:700,fontSize:"11px",cursor:"pointer"}},label);
+        })
+      ),
+      !topPeriod&&h("div",{style:{color:C.muted,fontSize:"13px",textAlign:"center",padding:"16px 0"}},T.selectPeriod),
       topPeriod&&(()=>{
         const now=new Date();const ts=todayStr();const wr=getWeek(ts);
-        const match=(t)=>{
-          const d=new Date(t.date);
-          if(topPeriod==="Daily") return t.date===ts;
-          if(topPeriod==="Weekly") return t.date>=wr.start&&t.date<=wr.end;
-          if(topPeriod==="Monthly") return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
-          if(topPeriod==="Yearly") return d.getFullYear()===now.getFullYear();
-        };
+        const match=(t)=>{const d=new Date(t.date);if(topPeriod==="Daily")return t.date===ts;if(topPeriod==="Weekly")return t.date>=wr.start&&t.date<=wr.end;if(topPeriod==="Monthly")return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();if(topPeriod==="Yearly")return d.getFullYear()===now.getFullYear();};
         const m={};txns.filter(t=>t.type==="debit"&&match(t)).forEach(t=>{m[t.category]=(m[t.category]||0)+t.amount});
         const topCats=Object.entries(m).sort((a,b)=>b[1]-a[1]);
         const total=topCats.reduce((s,[,v])=>s+v,0);
         const periodIn=txns.filter(t=>t.type==="credit"&&match(t)).reduce((s,t)=>s+t.amount,0);
         return topCats.length===0
-          ?h("div",{style:{color:C.muted,fontSize:"13px",textAlign:"center",padding:"16px 0"}},"No expenses for this period.")
+          ?h("div",{style:{color:C.muted,fontSize:"13px",textAlign:"center",padding:"16px 0"}},T.noExpenses)
           :h("div",null,
             h("div",{style:card},
-              topCats.map(([cat,amt],i)=>{
-                const pct=total>0?(amt/total*100):0;
-                return h("div",{key:cat,style:{marginBottom:"13px"}},
-                  h("div",{style:{display:"flex",alignItems:"center",gap:"10px",marginBottom:"5px"}},
-                    h("div",{style:{width:"20px",fontSize:"11px",color:C.muted,fontWeight:700}},"#"+(i+1)),
-                    h("div",{style:{flex:1,fontSize:"13px"}},(catEmoji[cat]||"📦")+" "+cat),
-                    h("div",{style:{fontSize:"13px",fontWeight:700}},fmt(amt)),
-                    h("div",{style:{fontSize:"11px",color:C.muted}},"("+pct.toFixed(0)+"%)")
-                  ),
-                  h("div",{style:{height:"5px",borderRadius:"3px",background:C.border,overflow:"hidden",marginLeft:"30px"}},
-                    h("div",{style:{height:"100%",borderRadius:"3px",background:C.accent,width:Math.min(pct,100)+"%"}})
-                  )
-                );
+              topCats.map(([cat,amt],i)=>{const pct=total>0?(amt/total*100):0;return h("div",{key:cat,style:{marginBottom:"13px"}},h("div",{style:{display:"flex",alignItems:"center",gap:"10px",marginBottom:"5px"}},h("div",{style:{width:"20px",fontSize:"11px",color:C.muted,fontWeight:700}},"#"+(i+1)),h("div",{style:{flex:1,fontSize:"13px"}},(catEmoji[cat]||"📦")+" "+cat),h("div",{style:{fontSize:"13px",fontWeight:700}},fmt(amt)),h("div",{style:{fontSize:"11px",color:C.muted}},"("+pct.toFixed(0)+"%)")),h("div",{style:{height:"5px",borderRadius:"3px",background:C.border,overflow:"hidden",marginLeft:"30px"}},h("div",{style:{height:"100%",borderRadius:"3px",background:C.accent,width:Math.min(pct,100)+"%"}})));
               }),
-              // Period summary at bottom of category card
               h("div",{style:{borderTop:"2px solid "+C.border,marginTop:"6px",paddingTop:"12px"}},
-                h("div",{style:{fontSize:"11px",color:C.accent,fontWeight:700,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:"10px"}},topPeriod+" Total"),
-                h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"6px"}},
-                  h("span",{style:{fontSize:"12px",color:C.muted}},"Total Expenses"),
-                  h("span",{style:{fontSize:"15px",fontWeight:700,color:C.red}},"-"+fmt(total))
-                ),
-                h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"6px"}},
-                  h("span",{style:{fontSize:"12px",color:C.muted}},"Total Income"),
-                  h("span",{style:{fontSize:"15px",fontWeight:700,color:C.green}},"+"+fmt(periodIn))
-                ),
+                h("div",{style:{fontSize:"11px",color:C.accent,fontWeight:700,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:"10px"}},periodLabel(topPeriod)+" "+T.periodTotal),
+                h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"6px"}},h("span",{style:{fontSize:"12px",color:C.muted}},T.expenses),h("span",{style:{fontSize:"15px",fontWeight:700,color:C.red}},"-"+fmt(total))),
+                h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"6px"}},h("span",{style:{fontSize:"12px",color:C.muted}},T.income),h("span",{style:{fontSize:"15px",fontWeight:700,color:C.green}},"+"+fmt(periodIn))),
                 h("div",{style:{height:"1px",background:C.border,margin:"6px 0"}}),
-                h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},
-                  h("span",{style:{fontSize:"13px",fontWeight:700,color:C.text}},"Balance"),
-                  h("span",{style:{fontSize:"17px",fontWeight:700,color:(periodIn-total)>=0?C.green:C.red}},(periodIn-total>=0?"+":"")+fmt(periodIn-total))
-                )
+                h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},h("span",{style:{fontSize:"13px",fontWeight:700,color:C.text}},T.balance),h("span",{style:{fontSize:"17px",fontWeight:700,color:(periodIn-total)>=0?C.green:C.red}},(periodIn-total>=0?"+":"")+fmt(periodIn-total)))
               )
             ),
-            // All time grand total
             h("div",{style:{background:"rgba(108,99,255,0.07)",border:"1px solid rgba(108,99,255,0.25)",borderRadius:"14px",padding:"16px",marginTop:"4px"}},
-              h("div",{style:{fontSize:"11px",color:C.accent,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"12px"}},"⭐ Grand Total — All Time"),
-              h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}},
-                h("span",{style:{fontSize:"13px",color:C.muted}},"Total Expenses"),
-                h("span",{style:{fontSize:"14px",fontWeight:700,color:C.red}},"-"+fmt(totalOut))
-              ),
-              h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}},
-                h("span",{style:{fontSize:"13px",color:C.muted}},"Total Income"),
-                h("span",{style:{fontSize:"14px",fontWeight:700,color:C.green}},"+"+fmt(totalIn))
-              ),
+              h("div",{style:{fontSize:"11px",color:C.accent,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:"12px"}},T.grandTotal),
+              h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}},h("span",{style:{fontSize:"13px",color:C.muted}},T.totalExpenses),h("span",{style:{fontSize:"14px",fontWeight:700,color:C.red}},"-"+fmt(totalOut))),
+              h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}},h("span",{style:{fontSize:"13px",color:C.muted}},T.totalIncome),h("span",{style:{fontSize:"14px",fontWeight:700,color:C.green}},"+"+fmt(totalIn))),
               h("div",{style:{height:"1px",background:C.border,marginBottom:"8px"}}),
-              h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},
-                h("span",{style:{fontSize:"13px",fontWeight:700,color:C.text}},"Balance"),
-                h("span",{style:{fontSize:"18px",fontWeight:700,color:balance>=0?C.green:C.red}},(balance>=0?"+":"")+fmt(balance))
-              )
+              h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},h("span",{style:{fontSize:"13px",fontWeight:700,color:C.text}},T.balance),h("span",{style:{fontSize:"18px",fontWeight:700,color:balance>=0?C.green:C.red}},(balance>=0?"+":"")+fmt(balance)))
             )
           );
       })()
     ),
 
-    // FAB
-    h("button",{onClick:openAdd,style:{position:"fixed",bottom:"78px",right:"18px",width:"50px",height:"50px",borderRadius:"50%",background:C.accent,color:"#fff",fontSize:"22px",border:"none",cursor:"pointer",boxShadow:"0 4px 18px rgba(108,99,255,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:20}},"+"),
+    // ABOUT
+    view==="about"&&h("div",{style:{padding:"16px 14px",maxWidth:"480px",margin:"0 auto"}},
+      // Hero
+      h("div",{style:{background:"linear-gradient(135deg,rgba(108,99,255,0.15),rgba(108,99,255,0.05))",border:"1px solid rgba(108,99,255,0.25)",borderRadius:"20px",padding:"28px 20px",marginBottom:"16px",textAlign:"center"}},
+        h("div",{style:{fontSize:"42px",marginBottom:"12px"}},"⚡"),
+        h("div",{style:{fontSize:"22px",fontWeight:800,color:C.text,marginBottom:"6px",letterSpacing:"-0.5px"}},"Pixel Flash"),
+        h("div",{style:{fontSize:"13px",color:C.muted,lineHeight:"1.6",marginBottom:"16px"}},"We build fast, beautiful websites and digital tools that help Indian businesses grow globally."),
+        h("button",{onClick:()=>window.open("https://pixelflash.in","_blank"),style:{background:C.accent,color:"#fff",border:"none",borderRadius:"12px",padding:"12px 28px",fontWeight:700,fontSize:"14px",cursor:"pointer",width:"100%",marginBottom:"10px"}},"🌐 Visit pixelflash.in"),
+        h("button",{onClick:()=>window.open("https://wa.me/919443352063?text=Hi%2C%20I%20saw%20Fintrack%20and%20want%20to%20know%20more%20about%20Pixel%20Flash","_blank"),style:{background:"rgba(34,197,94,0.12)",color:C.green,border:"1px solid rgba(34,197,94,0.3)",borderRadius:"12px",padding:"12px 28px",fontWeight:700,fontSize:"14px",cursor:"pointer",width:"100%"}},"💬 WhatsApp Us")
+      ),
+      // What we do
+      h("div",{style:{background:C.card,borderRadius:"16px",border:"1px solid "+C.border,padding:"20px",marginBottom:"14px"}},
+        h("div",{style:{fontSize:"13px",fontWeight:700,color:C.accent,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:"14px"}},"What We Do"),
+        [
+          {icon:"🌐",title:"Business Websites",desc:"Professional websites for manufacturers, exporters and B2B businesses."},
+          {icon:"📱",title:"Web Apps",desc:"Tools like Fintrack — simple, powerful apps for everyday use."},
+          {icon:"📈",title:"SEO & Visibility",desc:"Get found on Google and AI search engines like ChatGPT & Gemini."},
+          {icon:"🎨",title:"Brand Building",desc:"Logo, colours, content — everything to make your brand shine online."},
+        ].map(item=>h("div",{key:item.title,style:{display:"flex",gap:"12px",marginBottom:"14px",alignItems:"flex-start"}},
+          h("div",{style:{fontSize:"22px",width:"36px",flexShrink:0}},item.icon),
+          h("div",null,
+            h("div",{style:{fontSize:"13px",fontWeight:700,color:C.text,marginBottom:"2px"}},item.title),
+            h("div",{style:{fontSize:"12px",color:C.muted,lineHeight:"1.5"}},item.desc)
+          )
+        ))
+      ),
+      // About Fintrack
+      h("div",{style:{background:C.card,borderRadius:"16px",border:"1px solid "+C.border,padding:"20px",marginBottom:"14px"}},
+        h("div",{style:{fontSize:"13px",fontWeight:700,color:C.accent,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:"12px"}},"About Fintrack"),
+        h("div",{style:{fontSize:"13px",color:C.muted,lineHeight:"1.7"}},"Fintrack is a free personal expense tracker built by Pixel Flash. It helps individuals and families track income, expenses, receivables and payables — all in one place, in your language, with complete privacy."),
+        h("div",{style:{marginTop:"12px",fontSize:"12px",color:C.muted}},"✅ Free forever  •  ✅ No login needed  •  ✅ Data stays on your phone  •  ✅ Works offline")
+      ),
+      // Footer branding
+      h("div",{style:{textAlign:"center",padding:"8px 0 4px"}},
+        h("div",{style:{fontSize:"11px",color:C.muted}},"Built with ❤️ by "),
+        h("span",{onClick:()=>window.open("https://pixelflash.in","_blank"),style:{fontSize:"11px",color:C.accent,fontWeight:700,cursor:"pointer"}},"Pixel Flash"),
+        h("div",{style:{fontSize:"10px",color:C.border,marginTop:"4px"}},"© 2025 Pixel Flash. All rights reserved.")
+      )
+    ),
 
-    // MODAL (Add / Edit)
-    showForm&&h("div",{onClick:()=>{setShowForm(false);setEditId(null)},style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",display:"flex",alignItems:"flex-end",justifyContent:"center",zIndex:30}},
+    // FAB
+    h("button",{onClick:view==="khata"?()=>{setKhataForm({...EMPTY_KHATA,type:khataTab});setShowKhataForm(true);}:openAdd,style:{position:"fixed",bottom:"78px",right:"18px",width:"50px",height:"50px",borderRadius:"50%",background:C.accent,color:"#fff",fontSize:"22px",border:"none",cursor:"pointer",boxShadow:"0 4px 18px rgba(108,99,255,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:20}},"+"),
+
+    // TRANSACTION MODAL
+    showForm&&h("div",{onClick:()=>{setShowForm(false);setEditId(null);},style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",display:"flex",alignItems:"flex-end",justifyContent:"center",zIndex:30}},
       h("div",{onClick:e=>e.stopPropagation(),style:{background:C.card,borderRadius:"20px 20px 0 0",padding:"22px 18px 30px",width:"100%",maxWidth:"480px",border:"1px solid "+C.border,maxHeight:"90dvh",overflowY:"auto"}},
         h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"18px"}},
-          h("div",{style:{fontSize:"17px",fontWeight:700}},isEditing?"Edit Transaction":"Add Transaction"),
-          h("button",{onClick:()=>{setShowForm(false);setEditId(null)},style:{background:"none",border:"none",color:C.muted,cursor:"pointer",fontSize:"18px"}},"✕")
+          h("div",{style:{fontSize:"17px",fontWeight:700}},isEditing?T.editTxn:T.addTxn),
+          h("button",{onClick:()=>{setShowForm(false);setEditId(null);},style:{background:"none",border:"none",color:C.muted,cursor:"pointer",fontSize:"18px"}},"✕")
         ),
-        // Type toggle — disabled when editing (can't change income to expense)
         h("div",{style:{display:"flex",background:C.bg,borderRadius:"10px",padding:"3px",marginBottom:"18px",opacity:isEditing?0.6:1}},
-          h("button",{onClick:()=>!isEditing&&setFtype("debit"),style:{flex:1,padding:"8px",borderRadius:"8px",border:"none",fontWeight:600,fontSize:"14px",cursor:isEditing?"default":"pointer",background:ftype==="debit"?C.red:"transparent",color:ftype==="debit"?"#fff":C.muted}},"− Expense"),
-          h("button",{onClick:()=>!isEditing&&setFtype("credit"),style:{flex:1,padding:"8px",borderRadius:"8px",border:"none",fontWeight:600,fontSize:"14px",cursor:isEditing?"default":"pointer",background:ftype==="credit"?C.green:"transparent",color:ftype==="credit"?"#fff":C.muted}},"+ Income")
+          h("button",{onClick:()=>!isEditing&&setFtype("debit"),style:{flex:1,padding:"8px",borderRadius:"8px",border:"none",fontWeight:600,fontSize:"14px",cursor:isEditing?"default":"pointer",background:ftype==="debit"?C.red:"transparent",color:ftype==="debit"?"#fff":C.muted}},T.expense),
+          h("button",{onClick:()=>!isEditing&&setFtype("credit"),style:{flex:1,padding:"8px",borderRadius:"8px",border:"none",fontWeight:600,fontSize:"14px",cursor:isEditing?"default":"pointer",background:ftype==="credit"?C.green:"transparent",color:ftype==="credit"?"#fff":C.muted}},T.incomeBtn)
         ),
-        h("label",{style:lbl},"Amount (₹)"),
-        h("input",{style:inp,type:"number",inputMode:"numeric",placeholder:"0",value:form.amount,onChange:e=>setForm(f=>({...f,amount:e.target.value}))}),
+        h("label",{style:lbl},T.amount),
+        h("input",{style:inp,type:"number",inputMode:"numeric",placeholder:T.amountPlaceholder,value:form.amount,onChange:e=>setForm(f=>({...f,amount:e.target.value}))}),
         ftype==="debit"?h("div",null,
-          h("label",{style:lbl},"Category"),
+          h("label",{style:lbl},T.category),
           h("select",{style:inp,value:form.category,onChange:e=>setForm(f=>({...f,category:e.target.value,customCat:""}))},cats.map(c=>h("option",{key:c},c))),
-          showCC&&h("div",null,
-            h("div",{style:{background:"rgba(108,99,255,0.08)",border:"1px solid rgba(108,99,255,0.2)",borderRadius:"10px",padding:"9px 13px",marginBottom:"12px",fontSize:"12px",color:C.accent}},"✨ Type a new category — saved for next time."),
-            h("label",{style:lbl},"New Category Name"),
-            h("input",{style:inpHL,type:"text",placeholder:"e.g. Medical, Kids, Loan...",value:form.customCat,onChange:e=>setForm(f=>({...f,customCat:e.target.value}))})
-          )
+          showCC&&h("div",null,h("div",{style:{background:"rgba(108,99,255,0.08)",border:"1px solid rgba(108,99,255,0.2)",borderRadius:"10px",padding:"9px 13px",marginBottom:"12px",fontSize:"12px",color:C.accent}},T.newCatHint),h("label",{style:lbl},T.newCat),h("input",{style:inpHL,type:"text",placeholder:T.catPlaceholder,value:form.customCat,onChange:e=>setForm(f=>({...f,customCat:e.target.value}))}))
         ):h("div",null,
-          h("label",{style:lbl},"Income Source"),
+          h("label",{style:lbl},T.source),
           h("select",{style:inp,value:form.source,onChange:e=>setForm(f=>({...f,source:e.target.value,customSrc:""}))},srcs.map(s=>h("option",{key:s},s))),
-          showCS&&h("div",null,
-            h("div",{style:{background:"rgba(108,99,255,0.08)",border:"1px solid rgba(108,99,255,0.2)",borderRadius:"10px",padding:"9px 13px",marginBottom:"12px",fontSize:"12px",color:C.accent}},"✨ Type a new source — saved for next time."),
-            h("label",{style:lbl},"New Source Name"),
-            h("input",{style:inpHL,type:"text",placeholder:"e.g. Rental Income, Bonus...",value:form.customSrc,onChange:e=>setForm(f=>({...f,customSrc:e.target.value}))})
-          )
+          showCS&&h("div",null,h("div",{style:{background:"rgba(108,99,255,0.08)",border:"1px solid rgba(108,99,255,0.2)",borderRadius:"10px",padding:"9px 13px",marginBottom:"12px",fontSize:"12px",color:C.accent}},T.newSrcHint),h("label",{style:lbl},T.newSrc),h("input",{style:inpHL,type:"text",placeholder:T.srcPlaceholder,value:form.customSrc,onChange:e=>setForm(f=>({...f,customSrc:e.target.value}))}))
         ),
-        h("label",{style:lbl},"Date"),
+        h("label",{style:lbl},T.date),
         h("input",{style:inp,type:"date",value:form.date,onChange:e=>setForm(f=>({...f,date:e.target.value}))}),
-        h("label",{style:lbl},"Note (optional)"),
-        h("input",{style:inp,type:"text",placeholder:"e.g. Monthly groceries",value:form.note,onChange:e=>setForm(f=>({...f,note:e.target.value}))}),
-        h("button",{onClick:handleSave,style:{width:"100%",background:isEditing?C.yellow:C.accent,color:isEditing?"#000":"#fff",border:"none",borderRadius:"12px",padding:"14px",fontWeight:700,fontSize:"15px",cursor:"pointer"}},isEditing?"Save Changes":"Add Transaction")
+        h("label",{style:lbl},T.note),
+        h("input",{style:inp,type:"text",placeholder:T.notePlaceholder,value:form.note,onChange:e=>setForm(f=>({...f,note:e.target.value}))}),
+        h("button",{onClick:handleAdd,style:{width:"100%",background:isEditing?C.yellow:C.accent,color:isEditing?"#000":"#fff",border:"none",borderRadius:"12px",padding:"14px",fontWeight:700,fontSize:"15px",cursor:"pointer"}},isEditing?T.saveChanges:T.addTxn)
+      )
+    ),
+
+    // KHATA MODAL
+    showKhataForm&&h("div",{onClick:()=>setShowKhataForm(false),style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",display:"flex",alignItems:"flex-end",justifyContent:"center",zIndex:30}},
+      h("div",{onClick:e=>e.stopPropagation(),style:{background:C.card,borderRadius:"20px 20px 0 0",padding:"22px 18px 30px",width:"100%",maxWidth:"480px",border:"1px solid "+C.border,maxHeight:"90dvh",overflowY:"auto"}},
+        h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"18px"}},
+          h("div",{style:{fontSize:"17px",fontWeight:700}},khataForm.type==="receivable"?T.addReceivable:T.addPayable),
+          h("button",{onClick:()=>setShowKhataForm(false),style:{background:"none",border:"none",color:C.muted,cursor:"pointer",fontSize:"18px"}},"✕")
+        ),
+        h("div",{style:{display:"flex",background:C.bg,borderRadius:"10px",padding:"3px",marginBottom:"18px"}},
+          h("button",{onClick:()=>setKhataForm(f=>({...f,type:"receivable"})),style:{flex:1,padding:"8px",borderRadius:"8px",border:"none",fontWeight:600,fontSize:"13px",cursor:"pointer",background:khataForm.type==="receivable"?C.green:"transparent",color:khataForm.type==="receivable"?"#fff":C.muted}},T.receivables),
+          h("button",{onClick:()=>setKhataForm(f=>({...f,type:"payable"})),style:{flex:1,padding:"8px",borderRadius:"8px",border:"none",fontWeight:600,fontSize:"13px",cursor:"pointer",background:khataForm.type==="payable"?C.red:"transparent",color:khataForm.type==="payable"?"#fff":C.muted}},T.payables)
+        ),
+        h("label",{style:lbl},T.personName),
+        h("input",{style:inp,type:"text",placeholder:T.namePlaceholder,value:khataForm.name,onChange:e=>setKhataForm(f=>({...f,name:e.target.value}))}),
+        h("label",{style:lbl},T.amount),
+        h("input",{style:inp,type:"number",inputMode:"numeric",placeholder:T.amountPlaceholder,value:khataForm.amount,onChange:e=>setKhataForm(f=>({...f,amount:e.target.value}))}),
+        h("label",{style:lbl},T.dueDate),
+        h("input",{style:inp,type:"date",value:khataForm.dueDate,onChange:e=>setKhataForm(f=>({...f,dueDate:e.target.value}))}),
+        h("label",{style:lbl},T.description),
+        h("input",{style:inp,type:"text",placeholder:T.descPlaceholder,value:khataForm.description,onChange:e=>setKhataForm(f=>({...f,description:e.target.value}))}),
+        h("button",{onClick:handleAddKhata,style:{width:"100%",background:khataForm.type==="receivable"?C.green:C.red,color:"#fff",border:"none",borderRadius:"12px",padding:"14px",fontWeight:700,fontSize:"15px",cursor:"pointer"}},khataForm.type==="receivable"?T.addReceivable:T.addPayable)
       )
     ),
 
     // BOTTOM NAV
     h("div",{style:{position:"fixed",bottom:0,left:0,right:0,background:C.card,borderTop:"1px solid "+C.border,display:"flex",justifyContent:"space-around",padding:"8px 0 12px",zIndex:10}},
-      [{id:"dashboard",icon:"🏠",label:"Home"},{id:"transactions",icon:"📋",label:"History"},{id:"reports",icon:"📊",label:"Reports"},{id:"insights",icon:"💡",label:"Insights"}]
-      .map(item=>h("button",{key:item.id,onClick:()=>setView(item.id),style:{background:"none",border:"none",color:view===item.id?C.accent:C.muted,fontSize:"10px",fontWeight:view===item.id?600:400,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:"3px",padding:"4px 14px"}},
-        h("span",{style:{fontSize:"18px"}},item.icon),item.label
+      navItems.map(item=>h("button",{key:item.id,onClick:()=>setView(item.id),style:{background:"none",border:"none",color:view===item.id?C.accent:C.muted,fontSize:"10px",fontWeight:view===item.id?600:400,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:"3px",padding:"4px 10px",position:"relative"}},
+        h("span",{style:{fontSize:"18px"}},item.icon),
+        item.label,
+        item.id==="khata"&&(totalReceivable>0||totalPayable>0)&&h("span",{style:{position:"absolute",top:"0",right:"6px",width:"8px",height:"8px",borderRadius:"50%",background:C.red}})
       ))
     )
   );
