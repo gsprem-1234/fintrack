@@ -1,0 +1,428 @@
+<!-- Fintrack Free | Pixel Flash | pixelflash.in | build:a3bb486b40895ca2 | 2026-06-17 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#6c63ff"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Fintrack"/>
+<title>💳 Fintrack — Free</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none;background:#0f1117;color:#e2e8f0;font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+input,select,button{font-family:inherit}
+input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#1a1d27}::-webkit-scrollbar-thumb{background:#2a2d3a;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+/* Fintrack Free Edition — by Pixel Flash — pixelflash.in */
+const {useState,useMemo,useEffect,useRef,createElement:h}=React;
+window.__FINTRACK_BUILD__="a3bb486b40895ca2";window.__FINTRACK_SRC__="pixelflash.in";
+
+
+const LANGS={
+  en:{name:"English",flag:"🇬🇧",greeting:n=>`Good day, ${n}! 👋`,totalBalance:"Total Balance",spentToday:"Spent today",totalIn:"Total In",totalOut:"Total Out",recent:"Recent Transactions",noTxns:"No transactions yet. Tap + to add.",history:"History",dateView:"Date View",ledgerView:"Ledger View",reports:"Reports",daily:"Daily",weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",custom:"Custom",from:"From",to:"To",income:"Income",expenses:"Expenses",netBalance:"Net Balance",savingRate:"Saving Rate",grandTotal:"Grand Total",totalIncome:"Total Income",totalExpenses:"Total Expenses",balance:"Balance",spendingByCat:"By Category",transactions:"Transactions",noTxnsPeriod:"No transactions for this period.",comparison:"Comparison",monthlyComp:"Monthly Comparison",yearlyComp:"Yearly Comparison",trend:"Trend",insights:"Insights",financialHealth:"Financial Health",tips:"Smart Tips",topSpending:"Top Spending",selectPeriod:"Select a period above",noExpenses:"No expenses for this period.",addTxn:"Add Transaction",editTxn:"Edit Transaction",expense:"− Expense",incomeBtn:"+ Income",amount:"Amount (₹)",category:"Category",source:"Income Source",date:"Date",note:"Note (optional)",newCatHint:"✨ New category — saved for next time.",newCat:"New Category Name",newSrcHint:"✨ New source — saved for next time.",newSrc:"New Source Name",saveChanges:"Save Changes",exportBackup:"📤 Export",restoreBackup:"📥 Restore",home:"Home",khata:"Khata",language:"Language",about:"About",receivables:"Receivables",payables:"Payables",addReceivable:"+ Add Receivable",addPayable:"+ Add Payable",personName:"Person Name",dueDate:"Due Date (Optional)",description:"Description (Optional)",pending:"Pending",settled:"Settled",settle:"✅ Settle",settleQ:"Settle & add to accounts?",yes:"Yes",no:"No",settledOn:"Settled",noReceivables:"No receivables yet.",noPayables:"No payables yet.",totalReceivable:"To Receive",totalPayable:"To Pay",khataBook:"Khata Book",selectLang:"Select Language",deleteQ:"Delete?",autoAdded:"Settled from Khata",catPlaceholder:"e.g. Medical, Kids...",srcPlaceholder:"e.g. Rental, Bonus...",notePlaceholder:"e.g. Monthly groceries",namePlaceholder:"e.g. Ravi",descPlaceholder:"e.g. Borrowed for wedding",welcomeTitle:"Welcome to Fintrack",welcomeSub:"Your personal finance tracker",yourName:"Your Name",startBtn:"Get Started",namePlaceholderWelcome:"Enter your name",total:"Total",entries:"entries",noDataComp:"Not enough data for comparison yet.",selectMonth:"Select Month",selectYear:"Select Year"},
+  de:{name:"Deutsch",flag:"🇩🇪",greeting:n=>`Guten Tag, ${n}! 👋`,totalBalance:"Gesamtsaldo",spentToday:"Heute ausgegeben",totalIn:"Gesamteinnahmen",totalOut:"Gesamtausgaben",recent:"Letzte Transaktionen",noTxns:"Noch keine Transaktionen. Tippen Sie auf +.",history:"Verlauf",dateView:"Datumsansicht",ledgerView:"Kategorieansicht",reports:"Berichte",daily:"Täglich",weekly:"Wöchentlich",monthly:"Monatlich",yearly:"Jährlich",custom:"Benutzerdefiniert",from:"Von",to:"Bis",income:"Einnahmen",expenses:"Ausgaben",netBalance:"Nettosaldo",savingRate:"Sparquote",grandTotal:"Gesamtsumme",totalIncome:"Gesamteinnahmen",totalExpenses:"Gesamtausgaben",balance:"Saldo",spendingByCat:"Nach Kategorie",transactions:"Transaktionen",noTxnsPeriod:"Keine Transaktionen in diesem Zeitraum.",comparison:"Vergleich",monthlyComp:"Monatsvergleich",yearlyComp:"Jahresvergleich",trend:"Trend",insights:"Einblicke",financialHealth:"Finanzielle Gesundheit",tips:"Tipps",topSpending:"Top-Ausgaben",selectPeriod:"Zeitraum oben auswählen",noExpenses:"Keine Ausgaben für diesen Zeitraum.",addTxn:"Transaktion hinzufügen",editTxn:"Transaktion bearbeiten",expense:"− Ausgabe",incomeBtn:"+ Einnahme",amount:"Betrag (€)",category:"Kategorie",source:"Einnahmequelle",date:"Datum",note:"Notiz (optional)",newCatHint:"✨ Neue Kategorie — wird gespeichert.",newCat:"Neuer Kategoriename",newSrcHint:"✨ Neue Quelle — wird gespeichert.",newSrc:"Neuer Quellenname",saveChanges:"Änderungen speichern",exportBackup:"📤 Exportieren",restoreBackup:"📥 Wiederherstellen",home:"Start",khata:"Khata",language:"Sprache",about:"Über uns",receivables:"Forderungen",payables:"Verbindlichkeiten",addReceivable:"+ Forderung hinzufügen",addPayable:"+ Verbindlichkeit hinzufügen",personName:"Name der Person",dueDate:"Fälligkeitsdatum (optional)",description:"Beschreibung (optional)",pending:"Ausstehend",settled:"Begleichen",settle:"✅ Begleichen",settleQ:"Begleichen und zum Konto hinzufügen?",yes:"Ja",no:"Nein",settledOn:"Begleicht am",noReceivables:"Noch keine Forderungen.",noPayables:"Noch keine Verbindlichkeiten.",totalReceivable:"Zu erhalten",totalPayable:"Zu zahlen",khataBook:"Khata-Buch",selectLang:"Sprache auswählen",deleteQ:"Löschen?",autoAdded:"Aus Khata begleicht",catPlaceholder:"z.B. Medizin, Kinder...",srcPlaceholder:"z.B. Miete, Bonus...",notePlaceholder:"z.B. Monatliche Einkäufe",namePlaceholder:"z.B. Anna",descPlaceholder:"z.B. Für Hochzeit geliehen",welcomeTitle:"Willkommen bei Fintrack",welcomeSub:"Ihr persönlicher Finanztracker",yourName:"Ihr Name",startBtn:"Los geht's",namePlaceholderWelcome:"Namen eingeben",total:"Gesamt",entries:"Einträge",noDataComp:"Noch nicht genug Daten für einen Vergleich.",selectMonth:"Monat wählen",selectYear:"Jahr wählen"},
+  fr:{name:"Français",flag:"🇫🇷",greeting:n=>`Bonjour, ${n}! 👋`,totalBalance:"Solde Total",spentToday:"Dépensé aujourd'hui",totalIn:"Total Reçu",totalOut:"Total Dépensé",recent:"Transactions Récentes",noTxns:"Aucune transaction. Appuyez sur +.",history:"Historique",dateView:"Vue par Date",ledgerView:"Vue par Catégorie",reports:"Rapports",daily:"Quotidien",weekly:"Hebdomadaire",monthly:"Mensuel",yearly:"Annuel",custom:"Personnalisé",from:"Du",to:"Au",income:"Revenus",expenses:"Dépenses",netBalance:"Solde Net",savingRate:"Taux d'Épargne",grandTotal:"Total Général",totalIncome:"Revenu Total",totalExpenses:"Dépenses Totales",balance:"Solde",spendingByCat:"Par Catégorie",transactions:"Transactions",noTxnsPeriod:"Aucune transaction pour cette période.",comparison:"Comparaison",monthlyComp:"Comparaison Mensuelle",yearlyComp:"Comparaison Annuelle",trend:"Tendance",insights:"Aperçus",financialHealth:"Santé Financière",tips:"Conseils",topSpending:"Principales Dépenses",selectPeriod:"Sélectionnez une période ci-dessus",noExpenses:"Aucune dépense pour cette période.",addTxn:"Ajouter une Transaction",editTxn:"Modifier la Transaction",expense:"− Dépense",incomeBtn:"+ Revenu",amount:"Montant (€)",category:"Catégorie",source:"Source de Revenu",date:"Date",note:"Note (facultatif)",newCatHint:"✨ Nouvelle catégorie — sera enregistrée.",newCat:"Nom de la Nouvelle Catégorie",newSrcHint:"✨ Nouvelle source — sera enregistrée.",newSrc:"Nom de la Nouvelle Source",saveChanges:"Enregistrer",exportBackup:"📤 Exporter",restoreBackup:"📥 Restaurer",home:"Accueil",khata:"Khata",language:"Langue",about:"À Propos",receivables:"Créances",payables:"Dettes",addReceivable:"+ Ajouter Créance",addPayable:"+ Ajouter Dette",personName:"Nom de la Personne",dueDate:"Date d'Échéance (Facultatif)",description:"Description (Facultatif)",pending:"En Attente",settled:"Réglé",settle:"✅ Régler",settleQ:"Régler et ajouter au compte ?",yes:"Oui",no:"Non",settledOn:"Réglé le",noReceivables:"Aucune créance.",noPayables:"Aucune dette.",totalReceivable:"À Recevoir",totalPayable:"À Payer",khataBook:"Livre Khata",selectLang:"Choisir la Langue",deleteQ:"Supprimer ?",autoAdded:"Réglé depuis Khata",catPlaceholder:"ex. Médical, Enfants...",srcPlaceholder:"ex. Location, Prime...",notePlaceholder:"ex. Courses mensuelles",namePlaceholder:"ex. Marie",descPlaceholder:"ex. Emprunté pour mariage",welcomeTitle:"Bienvenue sur Fintrack",welcomeSub:"Votre gestionnaire de finances personnelles",yourName:"Votre Nom",startBtn:"Commencer",namePlaceholderWelcome:"Entrez votre nom",total:"Total",entries:"entrées",noDataComp:"Pas encore assez de données pour comparer.",selectMonth:"Choisir le Mois",selectYear:"Choisir l'Année"},
+  ta:{name:"தமிழ்",flag:"🇮🇳",greeting:n=>`வணக்கம், ${n}! 👋`,totalBalance:"மொத்த இருப்பு",spentToday:"இன்று செலவு",totalIn:"மொத்த வரவு",totalOut:"மொத்த செலவு",recent:"சமீபத்திய பரிவர்த்தனைகள்",noTxns:"பரிவர்த்தனை இல்லை. + அழுத்தவும்.",history:"வரலாறு",dateView:"தேதி வரிசை",ledgerView:"கணக்கு வரிசை",reports:"அறிக்கைகள்",daily:"தினசரி",weekly:"வாராந்திர",monthly:"மாதாந்திர",yearly:"வருடாந்திர",custom:"தேர்வு",from:"முதல்",to:"வரை",income:"வரவு",expenses:"செலவு",netBalance:"நிகர இருப்பு",savingRate:"சேமிப்பு விகிதம்",grandTotal:"மொத்த கணக்கு",totalIncome:"மொத்த வரவு",totalExpenses:"மொத்த செலவு",balance:"இருப்பு",spendingByCat:"வகை வாரியாக",transactions:"பரிவர்த்தனைகள்",noTxnsPeriod:"இந்த காலகட்டத்தில் இல்லை.",comparison:"ஒப்பீடு",monthlyComp:"மாத ஒப்பீடு",yearlyComp:"வருட ஒப்பீடு",trend:"போக்கு",insights:"நுண்ணறிவு",financialHealth:"நிதி ஆரோக்கியம்",tips:"சிறந்த குறிப்புகள்",topSpending:"அதிக செலவு",selectPeriod:"காலகட்டம் தேர்வு செய்யவும்",noExpenses:"செலவு இல்லை.",addTxn:"பரிவர்த்தனை சேர்",editTxn:"திருத்து",expense:"− செலவு",incomeBtn:"+ வரவு",amount:"தொகை (₹)",category:"வகை",source:"வரவு மூலம்",date:"தேதி",note:"குறிப்பு (விரும்பினால்)",newCatHint:"✨ புதிய வகை — சேமிக்கப்படும்.",newCat:"புதிய வகை பெயர்",newSrcHint:"✨ புதிய மூலம் — சேமிக்கப்படும்.",newSrc:"புதிய மூலம்",saveChanges:"சேமி",exportBackup:"📤 ஏற்றுமதி",restoreBackup:"📥 மீட்டமை",home:"முகப்பு",khata:"கட்டா",language:"மொழி",about:"பற்றி",receivables:"பெறவேண்டியது",payables:"கொடுக்கவேண்டியது",addReceivable:"+ பெறவேண்டியது",addPayable:"+ கொடுக்கவேண்டியது",personName:"நபர் பெயர்",dueDate:"தேதி (விரும்பினால்)",description:"விவரம் (விரும்பினால்)",pending:"நிலுவை",settled:"தீர்வு",settle:"✅ தீர்வு",settleQ:"தீர்வு செய்து கணக்கில் சேர்க்கவா?",yes:"ஆம்",no:"இல்லை",settledOn:"தீர்வு தேதி",noReceivables:"பெறவேண்டியது இல்லை.",noPayables:"கொடுக்கவேண்டியது இல்லை.",totalReceivable:"பெறவேண்டியது",totalPayable:"கொடுக்கவேண்டியது",khataBook:"கட்டா புத்தகம்",selectLang:"மொழி தேர்வு",deleteQ:"நீக்கவா?",autoAdded:"கட்டாவில் இருந்து தீர்வு",catPlaceholder:"எ.கா. மருத்துவம்...",srcPlaceholder:"எ.கா. வாடகை...",notePlaceholder:"எ.கா. மாத மளிகை",namePlaceholder:"எ.கா. ரவி",descPlaceholder:"எ.கா. திருமணத்திற்காக",welcomeTitle:"Fintrack-க்கு வரவேற்கிறோம்",welcomeSub:"உங்கள் தனிப்பட்ட நிதி கண்காணிப்பாளர்",yourName:"உங்கள் பெயர்",startBtn:"தொடங்குங்கள்",namePlaceholderWelcome:"உங்கள் பெயரை உள்ளிடவும்",total:"மொத்தம்",entries:"உள்ளீடுகள்",noDataComp:"ஒப்பீட்டிற்கு போதுமான தரவு இல்லை.",selectMonth:"மாதம் தேர்வு",selectYear:"ஆண்டு தேர்வு"},
+  hi:{name:"हिन्दी",flag:"🇮🇳",greeting:n=>`नमस्ते, ${n}! 👋`,totalBalance:"कुल शेष",spentToday:"आज खर्च",totalIn:"कुल आय",totalOut:"कुल खर्च",recent:"हाल के लेनदेन",noTxns:"कोई लेनदेन नहीं। + दबाएं।",history:"इतिहास",dateView:"तारीख अनुसार",ledgerView:"खाता अनुसार",reports:"रिपोर्ट",daily:"दैनिक",weekly:"साप्ताहिक",monthly:"मासिक",yearly:"वार्षिक",custom:"कस्टम",from:"से",to:"तक",income:"आय",expenses:"खर्च",netBalance:"शुद्ध शेष",savingRate:"बचत दर",grandTotal:"कुल योग",totalIncome:"कुल आय",totalExpenses:"कुल खर्च",balance:"शेष",spendingByCat:"श्रेणी अनुसार",transactions:"लेनदेन",noTxnsPeriod:"इस अवधि में कोई लेनदेन नहीं।",comparison:"तुलना",monthlyComp:"मासिक तुलना",yearlyComp:"वार्षिक तुलना",trend:"रुझान",insights:"जानकारी",financialHealth:"वित्तीय स्वास्थ्य",tips:"सुझाव",topSpending:"सबसे ज्यादा खर्च",selectPeriod:"अवधि चुनें",noExpenses:"कोई खर्च नहीं।",addTxn:"लेनदेन जोड़ें",editTxn:"संपादित करें",expense:"− खर्च",incomeBtn:"+ आय",amount:"राशि (₹)",category:"श्रेणी",source:"आय स्रोत",date:"तारीख",note:"नोट (वैकल्पिक)",newCatHint:"✨ नई श्रेणी — सहेजी जाएगी।",newCat:"नई श्रेणी",newSrcHint:"✨ नया स्रोत — सहेजा जाएगा।",newSrc:"नया स्रोत",saveChanges:"सहेजें",exportBackup:"📤 निर्यात",restoreBackup:"📥 पुनर्स्थापित",home:"होम",khata:"खाता",language:"भाषा",about:"के बारे में",receivables:"पाने हैं",payables:"देने हैं",addReceivable:"+ पाने वाला",addPayable:"+ देने वाला",personName:"नाम",dueDate:"तारीख (वैकल्पिक)",description:"विवरण (वैकल्पिक)",pending:"बकाया",settled:"निपटान",settle:"✅ निपटाएं",settleQ:"निपटाकर खाते में जोड़ें?",yes:"हाँ",no:"नहीं",settledOn:"निपटान",noReceivables:"कोई पाने वाला नहीं।",noPayables:"कोई देने वाला नहीं।",totalReceivable:"पाने हैं",totalPayable:"देने हैं",khataBook:"खाता बही",selectLang:"भाषा चुनें",deleteQ:"हटाएं?",autoAdded:"खाते से निपटान",catPlaceholder:"जैसे. चिकित्सा...",srcPlaceholder:"जैसे. किराया...",notePlaceholder:"जैसे. मासिक किराना",namePlaceholder:"जैसे. रवि",descPlaceholder:"जैसे. शादी के लिए",welcomeTitle:"Fintrack में आपका स्वागत है",welcomeSub:"आपका व्यक्तिगत वित्त ट्रैकर",yourName:"आपका नाम",startBtn:"शुरू करें",namePlaceholderWelcome:"अपना नाम दर्ज करें",total:"कुल",entries:"प्रविष्टियाँ",noDataComp:"तुलना के लिए पर्याप्त डेटा नहीं।",selectMonth:"महीना चुनें",selectYear:"साल चुनें"},
+  te:{name:"తెలుగు",flag:"🇮🇳",greeting:n=>`నమస్కారం, ${n}! 👋`,totalBalance:"మొత్తం నిల్వ",spentToday:"ఈరోజు ఖర్చు",totalIn:"మొత్తం వచ్చింది",totalOut:"మొత్తం ఖర్చు",recent:"ఇటీవలి లావాదేవీలు",noTxns:"లావాదేవీలు లేవు. + నొక్కండి.",history:"చరిత్ర",dateView:"తేదీ వారీగా",ledgerView:"ఖాతా వారీగా",reports:"నివేదికలు",daily:"రోజువారీ",weekly:"వారాంత",monthly:"నెలవారీ",yearly:"వార్షిక",custom:"కస్టమ్",from:"నుండి",to:"వరకు",income:"వచ్చింది",expenses:"ఖర్చు",netBalance:"నికర నిల్వ",savingRate:"పొదుపు రేటు",grandTotal:"మొత్తం",totalIncome:"మొత్తం ఆదాయం",totalExpenses:"మొత్తం ఖర్చు",balance:"నిల్వ",spendingByCat:"వర్గం వారీగా",transactions:"లావాదేవీలు",noTxnsPeriod:"ఈ కాలంలో లేవు.",comparison:"పోలిక",monthlyComp:"నెలవారీ పోలిక",yearlyComp:"వార్షిక పోలిక",trend:"ధోరణి",insights:"అంతర్దృష్టులు",financialHealth:"ఆర్థిక ఆరోగ్యం",tips:"చిట్కాలు",topSpending:"అత్యధిక ఖర్చు",selectPeriod:"కాలం ఎంచుకోండి",noExpenses:"ఖర్చులు లేవు.",addTxn:"లావాదేవీ జోడించు",editTxn:"సవరించు",expense:"− ఖర్చు",incomeBtn:"+ ఆదాయం",amount:"మొత్తం (₹)",category:"వర్గం",source:"ఆదాయ వనరు",date:"తేదీ",note:"గమనిక (ఐచ్ఛికం)",newCatHint:"✨ కొత్త వర్గం — సేవ్ అవుతుంది.",newCat:"కొత్త వర్గం",newSrcHint:"✨ కొత్త వనరు — సేవ్ అవుతుంది.",newSrc:"కొత్త వనరు",saveChanges:"సేవ్",exportBackup:"📤 ఎగుమతి",restoreBackup:"📥 పునరుద్ధరించు",home:"హోమ్",khata:"ఖాతా",language:"భాష",about:"గురించి",receivables:"రావలసినవి",payables:"ఇవ్వవలసినవి",addReceivable:"+ రావలసినది",addPayable:"+ ఇవ్వవలసినది",personName:"పేరు",dueDate:"తేదీ (ఐచ్ఛికం)",description:"వివరణ (ఐచ్ఛికం)",pending:"పెండింగ్",settled:"పరిష్కరించబడింది",settle:"✅ పరిష్కరించు",settleQ:"పరిష్కరించి ఖాతాలో చేర్చాలా?",yes:"అవును",no:"కాదు",settledOn:"పరిష్కారం",noReceivables:"రావలసినవి లేవు.",noPayables:"ఇవ్వవలసినవి లేవు.",totalReceivable:"రావలసినవి",totalPayable:"ఇవ్వవలసినవి",khataBook:"ఖాతా పుస్తకం",selectLang:"భాష ఎంచుకోండి",deleteQ:"తొలగించాలా?",autoAdded:"ఖాతా నుండి పరిష్కరించబడింది",catPlaceholder:"ఉదా. వైద్యం...",srcPlaceholder:"ఉదా. అద్దె...",notePlaceholder:"ఉదా. నెలవారీ కిరాణా",namePlaceholder:"ఉదా. రవి",descPlaceholder:"ఉదా. పెళ్లి కోసం",welcomeTitle:"Fintrack కి స్వాగతం",welcomeSub:"మీ వ్యక్తిగత ఆర్థిక ట్రాకర్",yourName:"మీ పేరు",startBtn:"ప్రారంభించండి",namePlaceholderWelcome:"మీ పేరు నమోదు చేయండి",total:"మొత్తం",entries:"నమోదులు",noDataComp:"పోలిక కోసం తగినంత డేటా లేదు.",selectMonth:"నెల ఎంచుకోండి",selectYear:"సంవత్సరం ఎంచుకోండి"},
+  ml:{name:"മലയാളം",flag:"🇮🇳",greeting:n=>`നമസ്കാരം, ${n}! 👋`,totalBalance:"മൊത്തം ബാലൻസ്",spentToday:"ഇന്ന് ചെലവ്",totalIn:"മൊത്തം വരവ്",totalOut:"മൊത്തം ചെലവ്",recent:"ഇടപാടുകൾ",noTxns:"ഇടപാടുകൾ ഇല്ല. + അമർത്തുക.",history:"ചരിത്രം",dateView:"തീയതി അനുസരിച്ച്",ledgerView:"ഖാതാ അനുസരിച്ച്",reports:"റിപ്പോർട്ടുകൾ",daily:"ദൈനംദിന",weekly:"വാരാന്ത",monthly:"മാസം",yearly:"വാർഷിക",custom:"ഇഷ്ടാനുസരണം",from:"മുതൽ",to:"വരെ",income:"വരവ്",expenses:"ചെലവ്",netBalance:"ബാലൻസ്",savingRate:"സമ്പാദ്യ നിരക്ക്",grandTotal:"മൊത്തം",totalIncome:"മൊത്തം വരവ്",totalExpenses:"മൊത്തം ചെലവ്",balance:"ബാലൻസ്",spendingByCat:"വിഭാഗം അനുസരിച്ച്",transactions:"ഇടപാടുകൾ",noTxnsPeriod:"ഈ കാലയളവിൽ ഇല്ല.",comparison:"താരതമ്യം",monthlyComp:"മാസ താരതമ്യം",yearlyComp:"വാർഷിക താരതമ്യം",trend:"ട്രെൻഡ്",insights:"ഉൾക്കാഴ്ചകൾ",financialHealth:"ആരോഗ്യം",tips:"നുറുങ്ങുകൾ",topSpending:"കൂടുതൽ ചെലവ്",selectPeriod:"കാലഘട്ടം തിരഞ്ഞെടുക്കുക",noExpenses:"ചെലവുകൾ ഇല്ല.",addTxn:"ഇടപാട് ചേർക്കുക",editTxn:"തിരുത്തുക",expense:"− ചെലവ്",incomeBtn:"+ വരവ്",amount:"തുക (₹)",category:"വിഭാഗം",source:"വരുമാന സ്രോതസ്സ്",date:"തീയതി",note:"കുറിപ്പ് (ഐച്ഛികം)",newCatHint:"✨ പുതിയ വിഭാഗം — സേവ് ആകും.",newCat:"പുതിയ വിഭാഗം",newSrcHint:"✨ പുതിയ സ്രോതസ്സ് — സേവ് ആകും.",newSrc:"പുതിയ സ്രോതസ്സ്",saveChanges:"സേവ്",exportBackup:"📤 എക്‌സ്‌പോർട്ട്",restoreBackup:"📥 പുനഃസ്ഥാപിക്കുക",home:"ഹോം",khata:"ഖാതാ",language:"ഭാഷ",about:"ഞങ്ങളെക്കുറിച്ച്",receivables:"ലഭിക്കാനുള്ളത്",payables:"കൊടുക്കാനുള്ളത്",addReceivable:"+ ലഭിക്കാനുള്ളത്",addPayable:"+ കൊടുക്കാനുള്ളത്",personName:"പേര്",dueDate:"തീയതി (ഐച്ഛികം)",description:"വിവരണം (ഐച്ഛികം)",pending:"ബാക്കി",settled:"തീർപ്പാക്കി",settle:"✅ തീർപ്പാക്കുക",settleQ:"തീർപ്പാക്കി ഖാതയിൽ ചേർക്കണോ?",yes:"അതെ",no:"അല്ല",settledOn:"തീർപ്പ്",noReceivables:"ലഭിക്കാനുള്ളത് ഇല്ല.",noPayables:"കൊടുക്കാനുള്ളത് ഇല്ല.",totalReceivable:"ലഭിക്കാനുള്ളത്",totalPayable:"കൊടുക്കാനുള്ളത്",khataBook:"ഖാതാ ബുക്ക്",selectLang:"ഭാഷ തിരഞ്ഞെടുക്കുക",deleteQ:"ഇല്ലാതാക്കണോ?",autoAdded:"ഖാതയിൽ നിന്ന് തീർപ്പ്",catPlaceholder:"ഉദാ. വൈദ്യം...",srcPlaceholder:"ഉദാ. വാടക...",notePlaceholder:"ഉദാ. മാസ പലചരക്ക്",namePlaceholder:"ഉദാ. രവി",descPlaceholder:"ഉദാ. വിവാഹത്തിനായി",welcomeTitle:"Fintrack-ലേക്ക് സ്വാഗതം",welcomeSub:"നിങ്ങളുടെ വ്യക്തിഗത ധനകാര്യ ട്രാക്കർ",yourName:"നിങ്ങളുടെ പേര്",startBtn:"ആരംഭിക്കുക",namePlaceholderWelcome:"പേര് നൽകുക",total:"മൊത്തം",entries:"എൻട്രികൾ",noDataComp:"താരതമ്യത്തിന് ഡേറ്റ ഇല്ല.",selectMonth:"മാസം തിരഞ്ഞെടുക്കുക",selectYear:"വർഷം തിരഞ്ഞെടുക്കുക"},
+  kn:{name:"ಕನ್ನಡ",flag:"🇮🇳",greeting:n=>`ನಮಸ್ಕಾರ, ${n}! 👋`,totalBalance:"ಒಟ್ಟು ಬಾಕಿ",spentToday:"ಇಂದು ಖರ್ಚು",totalIn:"ಒಟ್ಟು ಆದಾಯ",totalOut:"ಒಟ್ಟು ಖರ್ಚು",recent:"ಇತ್ತೀಚಿನ ವಹಿವಾಟುಗಳು",noTxns:"ವಹಿವಾಟುಗಳಿಲ್ಲ. + ಒತ್ತಿರಿ.",history:"ಇತಿಹಾಸ",dateView:"ದಿನಾಂಕ ಅನುಸಾರ",ledgerView:"ಖಾತೆ ಅನುಸಾರ",reports:"ವರದಿಗಳು",daily:"ದೈನಂದಿನ",weekly:"ವಾರಾಂತ್ಯ",monthly:"ಮಾಸಿಕ",yearly:"ವಾರ್ಷಿಕ",custom:"ಕಸ್ಟಮ್",from:"ಇಂದ",to:"ವರೆಗೆ",income:"ಆದಾಯ",expenses:"ಖರ್ಚು",netBalance:"ನಿವ್ವಳ ಬಾಕಿ",savingRate:"ಉಳಿತಾಯ ದರ",grandTotal:"ಒಟ್ಟು ಮೊತ್ತ",totalIncome:"ಒಟ್ಟು ಆದಾಯ",totalExpenses:"ಒಟ್ಟು ಖರ್ಚು",balance:"ಬಾಕಿ",spendingByCat:"ವರ್ಗ ಅನುಸಾರ",transactions:"ವಹಿವಾಟುಗಳು",noTxnsPeriod:"ಈ ಅವಧಿಯಲ್ಲಿ ಇಲ್ಲ.",comparison:"ಹೋಲಿಕೆ",monthlyComp:"ಮಾಸಿಕ ಹೋಲಿಕೆ",yearlyComp:"ವಾರ್ಷಿಕ ಹೋಲಿಕೆ",trend:"ಪ್ರವೃತ್ತಿ",insights:"ಒಳನೋಟಗಳು",financialHealth:"ಆರ್ಥಿಕ ಆರೋಗ್ಯ",tips:"ಸಲಹೆಗಳು",topSpending:"ಹೆಚ್ಚು ಖರ್ಚು",selectPeriod:"ಅವಧಿ ಆಯ್ಕೆ ಮಾಡಿ",noExpenses:"ಖರ್ಚುಗಳಿಲ್ಲ.",addTxn:"ವಹಿವಾಟು ಸೇರಿಸಿ",editTxn:"ಸಂಪಾದಿಸಿ",expense:"− ಖರ್ಚು",incomeBtn:"+ ಆದಾಯ",amount:"ಮೊತ್ತ (₹)",category:"ವರ್ಗ",source:"ಆದಾಯ ಮೂಲ",date:"ದಿನಾಂಕ",note:"ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)",newCatHint:"✨ ಹೊಸ ವರ್ಗ — ಉಳಿಸಲಾಗುತ್ತದೆ.",newCat:"ಹೊಸ ವರ್ಗ",newSrcHint:"✨ ಹೊಸ ಮೂಲ — ಉಳಿಸಲಾಗುತ್ತದೆ.",newSrc:"ಹೊಸ ಮೂಲ",saveChanges:"ಉಳಿಸಿ",exportBackup:"📤 ರಫ್ತು",restoreBackup:"📥 ಮರುಸ್ಥಾಪಿಸಿ",home:"ಮುಖಪುಟ",khata:"ಖಾತೆ",language:"ಭಾಷೆ",about:"ಬಗ್ಗೆ",receivables:"ಬರಬೇಕಾದದ್ದು",payables:"ಕೊಡಬೇಕಾದದ್ದು",addReceivable:"+ ಬರಬೇಕಾದದ್ದು",addPayable:"+ ಕೊಡಬೇಕಾದದ್ದು",personName:"ಹೆಸರು",dueDate:"ದಿನಾಂಕ (ಐಚ್ಛಿಕ)",description:"ವಿವರಣೆ (ಐಚ್ಛಿಕ)",pending:"ಬಾಕಿ",settled:"ಇತ್ಯರ್ಥ",settle:"✅ ಇತ್ಯರ್ಥ",settleQ:"ಇತ್ಯರ್ಥ ಮಾಡಿ ಖಾತೆಗೆ ಸೇರಿಸಬೇಕೇ?",yes:"ಹೌದು",no:"ಇಲ್ಲ",settledOn:"ಇತ್ಯರ್ಥ",noReceivables:"ಬರಬೇಕಾದದ್ದು ಇಲ್ಲ.",noPayables:"ಕೊಡಬೇಕಾದದ್ದು ಇಲ್ಲ.",totalReceivable:"ಬರಬೇಕಾದದ್ದು",totalPayable:"ಕೊಡಬೇಕಾದದ್ದು",khataBook:"ಖಾತೆ ಪುಸ್ತಕ",selectLang:"ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡಿ",deleteQ:"ಅಳಿಸಬೇಕೇ?",autoAdded:"ಖಾತೆಯಿಂದ ಇತ್ಯರ್ಥ",catPlaceholder:"ಉದಾ. ವೈದ್ಯಕೀಯ...",srcPlaceholder:"ಉದಾ. ಬಾಡಿಗೆ...",notePlaceholder:"ಉದಾ. ತಿಂಗಳ ದಿನಸಿ",namePlaceholder:"ಉದಾ. ರವಿ",descPlaceholder:"ಉದಾ. ಮದುವೆಗಾಗಿ",welcomeTitle:"Fintrack ಗೆ ಸ್ವಾಗತ",welcomeSub:"ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಹಣಕಾಸು ಟ್ರ್ಯಾಕರ್",yourName:"ನಿಮ್ಮ ಹೆಸರು",startBtn:"ಪ್ರಾರಂಭಿಸಿ",namePlaceholderWelcome:"ಹೆಸರು ನಮೂದಿಸಿ",total:"ಒಟ್ಟು",entries:"ನಮೂದುಗಳು",noDataComp:"ಹೋಲಿಕೆಗೆ ಸಾಕಷ್ಟು ಡೇಟಾ ಇಲ್ಲ.",selectMonth:"ತಿಂಗಳು ಆಯ್ಕೆ",selectYear:"ವರ್ಷ ಆಯ್ಕೆ"}
+};
+
+const DC=["Groceries","Food","Transport","Rent","Health","Shopping","Entertainment","Utilities","Education","Other"];
+const DS=["Salary","Spouse","Family","Friends","Freelance","Business","Gift","Investment","Other"];
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const CURRENCIES={
+  INR:{symbol:"₹",locale:"en-IN",name:"Indian Rupee",threshold:1000000},
+  USD:{symbol:"$",locale:"en-US",name:"US Dollar",threshold:10000},
+  GBP:{symbol:"£",locale:"en-GB",name:"British Pound",threshold:8000},
+  EUR:{symbol:"€",locale:"de-DE",name:"Euro",threshold:9000},
+  CAD:{symbol:"CA$",locale:"en-CA",name:"Canadian Dollar",threshold:13000},
+  AUD:{symbol:"A$",locale:"en-AU",name:"Australian Dollar",threshold:15000}
+};
+const CUR=Object.assign({code:"INR"},CURRENCIES.INR);
+function applyCurrency(code){const c=CURRENCIES[code]||CURRENCIES.INR;Object.assign(CUR,c);CUR.code=CURRENCIES[code]?code:"INR";}
+const fmt=n=>{
+  const numStr=new Intl.NumberFormat(CUR.locale,{maximumFractionDigits:0}).format(Math.abs(n));
+  const sign=n<0?"-":"";
+  return CUR.code==="EUR"?sign+numStr+CUR.symbol:sign+CUR.symbol+numStr;
+};
+const fmtDate=s=>new Date(s).toLocaleDateString("en-IN",{month:"short",day:"numeric",year:"numeric"});
+const todayStr=()=>new Date().toISOString().split("T")[0];
+const getWk=d=>{const dt=new Date(d),s=new Date(dt);s.setDate(dt.getDate()-dt.getDay());const e=new Date(s);e.setDate(s.getDate()+6);return{start:s.toISOString().split("T")[0],end:e.toISOString().split("T")[0]}};
+const C={bg:"#0f1117",card:"#1a1d27",border:"#2a2d3a",accent:"#6c63ff",green:"#22c55e",red:"#ef4444",yellow:"#f59e0b",text:"#e2e8f0",muted:"#8892a4"};
+const CE={Groceries:"🛒",Food:"🍽️",Transport:"🚗",Rent:"🏠",Health:"💊",Shopping:"🛍️",Entertainment:"🎬",Utilities:"⚡",Education:"📚",Other:"📦"};
+const SE={Salary:"💼",Spouse:"👫",Family:"👨‍👩‍👧",Friends:"🤝",Freelance:"💻",Business:"🏢",Gift:"🎁",Investment:"📈",Other:"💰"};
+const gE=t=>t.type==="credit"?(SE[t.source]||"💰"):(CE[t.category]||"📦");
+
+function useLS(key,def){
+  const[v,sv]=useState(()=>{try{const s=localStorage.getItem(key);return s?JSON.parse(s):def}catch{return def}});
+  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(v))}catch{}},[key,v]);
+  return[v,sv];
+}
+
+const SS={
+  page:{padding:"12px 12px 12px",maxWidth:"480px",margin:"0 auto"},
+  card:{background:C.card,borderRadius:"14px",border:"1px solid "+C.border,padding:"14px",marginBottom:"10px"},
+  lbl:{fontSize:"11px",color:C.muted,fontWeight:500,marginBottom:"4px",display:"block"},
+  inp:{width:"100%",background:C.bg,border:"1px solid "+C.border,borderRadius:"10px",padding:"10px 12px",color:C.text,fontSize:"15px",outline:"none",boxSizing:"border-box",marginBottom:"10px"},
+  inpHL:{width:"100%",background:C.bg,border:"1px solid "+C.accent,borderRadius:"10px",padding:"10px 12px",color:C.text,fontSize:"15px",outline:"none",boxSizing:"border-box",marginBottom:"10px"},
+  row:{display:"flex",gap:"8px",marginBottom:"10px"},
+  tab:(a,col)=>({padding:"6px 12px",borderRadius:"18px",border:"1px solid "+(a?col:C.border),background:a?"rgba(108,99,255,0.12)":"transparent",color:a?col:C.muted,fontWeight:600,fontSize:"12px",cursor:"pointer",whiteSpace:"nowrap",flexShrink:0}),
+};
+const UPGRADE={
+  en:{title:"Want more?",body:"Unlock Ledger View, Khata, Insights, full reports (Weekly/Yearly/Custom) and comparisons in Fintrack Pro.",btn:"Get Fintrack Pro"},
+  ta:{title:"மேலும் வேண்டுமா?",body:"கணக்கு வரிசை, கட்டா, நுண்ணறிவு, முழு அறிக்கைகள் — Fintrack Pro-வில் பெறுங்கள்.",btn:"Fintrack Pro பெறுங்கள்"},
+  hi:{title:"और चाहिए?",body:"खाता अनुसार, खाता, इनसाइट्स, पूर्ण रिपोर्ट — Fintrack Pro में पाएं।",btn:"Fintrack Pro प्राप्त करें"},
+  te:{title:"మరింత కావాలా?",body:"ఖాతా వారీగా, ఖాతా, ఇన్‌సైట్స్, పూర్తి నివేదికలు — Fintrack Pro లో పొందండి.",btn:"Fintrack Pro పొందండి"},
+  ml:{title:"കൂടുതൽ വേണോ?",body:"ഖാതാ അനുസരിച്ച്, ഖാതാ, ഇൻസൈറ്റ്സ്, പൂർണ്ണ റിപ്പോർട്ടുകൾ — Fintrack Pro-യിൽ നേടുക.",btn:"Fintrack Pro നേടുക"},
+  kn:{title:"ಮರಿಂತ ಬೇಕೇ?",body:"ಖಾತೆ ಅನುಸಾರ, ಖಾತೆ, ಒಳನೋಟಗಳು, ಪೂರ್ಣ ವರದಿಗಳು — Fintrack Pro ನಲ್ಲಿ ಪಡೆಯಿರಿ.",btn:"Fintrack Pro ಪಡೆಯಿರಿ"}
+};
+
+
+function App(){
+  const[txns,setTxns]=useLS("ft_txns",[]);
+  const[cats,setCats]=useLS("ft_cats",DC);
+  const[srcs,setSrcs]=useLS("ft_srcs",DS);
+  const[nid,setNid]=useLS("ft_nid",1);
+  const nidRef=useRef(nid);nidRef.current=nid;
+  const saveTxnLock=useRef(false);
+  const[lang,setLang]=useLS("ft_lang","en");
+  const[curCode,setCurCode]=useLS("ft_currency","INR");
+  applyCurrency(curCode);
+  const[uname,setUname]=useLS("ft_name","");
+  const T=LANGS[lang]||LANGS.en;
+  const U=UPGRADE[lang]||UPGRADE.en;
+
+  const[view,setView]=useState("dashboard");
+  const[showForm,setShowForm]=useState(false);
+  const[confirmLargeAmt,setConfirmLargeAmt]=useState(false);
+  const[showLang,setShowLang]=useState(false);
+  const[searchQ,setSearchQ]=useState("");
+  const[searchCat,setSearchCat]=useState("");
+  const[searchFrom,setSearchFrom]=useState("");
+  const[searchTo,setSearchTo]=useState("");
+  const[showSearch,setShowSearch]=useState(false);
+  const[showUpgrade,setShowUpgrade]=useState(false);
+  const[editId,setEditId]=useState(null);
+  const[ftype,setFtype]=useState("debit");
+  const[form,setForm]=useState({amount:"",category:"Groceries",source:"Salary",date:todayStr(),note:"",cCat:"",cSrc:""});
+  const[cid,setCid]=useState(null);
+  const[rp,setRp]=useState(null);
+  const[nameInp,setNameInp]=useState("");
+  const[showW,setShowW]=useState(!uname);
+
+  const tIn=useMemo(()=>txns.filter(t=>t.type==="credit").reduce((s,t)=>s+t.amount,0),[txns]);
+  const tOut=useMemo(()=>txns.filter(t=>t.type==="debit").reduce((s,t)=>s+t.amount,0),[txns]);
+  const bal=tIn-tOut;
+  const todayOut=txns.filter(t=>t.date===todayStr()&&t.type==="debit").reduce((s,t)=>s+t.amount,0);
+
+  const fTxns=useMemo(()=>{
+    if(!rp)return[];
+    const now=new Date();
+    return txns.filter(tx=>{
+      const d=new Date(tx.date);
+      if(rp==="Daily")return tx.date===todayStr();
+      if(rp==="Monthly")return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+      return false;
+    });
+  },[txns,rp]);
+
+  const LARGE_AMT_THRESHOLD=CUR.threshold;
+  const saveTxn=(skipLargeCheck)=>{
+    if(saveTxnLock.current)return;
+    const amt=parseFloat(form.amount);if(!amt||isNaN(amt)||amt<=0)return;
+    if(amt>LARGE_AMT_THRESHOLD&&!skipLargeCheck){setConfirmLargeAmt(true);return;}
+    saveTxnLock.current=true;
+    let fc=form.category,fs=form.source;
+    if(ftype==="debit"&&form.category==="Other"&&form.cCat.trim()){fc=form.cCat.trim();if(!cats.includes(fc))setCats(p=>[...p.filter(x=>x!=="Other"),fc,"Other"]);}
+    if(ftype==="credit"&&form.source==="Other"&&form.cSrc.trim()){fs=form.cSrc.trim();if(!srcs.includes(fs))setSrcs(p=>[...p.filter(x=>x!=="Other"),fs,"Other"]);}
+    setTxns(prevTxns=>{
+      const usedId=editId??nidRef.current;
+      const txn={id:usedId,type:ftype,amount:amt,date:form.date,note:form.note,...(ftype==="debit"?{category:fc}:{source:fs})};
+      if(editId!==null)return prevTxns.map(t=>t.id===editId?txn:t).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+      nidRef.current=usedId+1;setNid(usedId+1);
+      return[...prevTxns,txn].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+    });
+    setForm({amount:"",category:"Groceries",source:"Salary",date:todayStr(),note:"",cCat:"",cSrc:""});
+    setShowForm(false);setEditId(null);
+  };
+
+  const delTxn=id=>{setTxns(p=>p.filter(t=>t.id!==id));setCid(null);};
+  const openAdd=()=>{saveTxnLock.current=false;setEditId(null);setFtype("debit");setForm({amount:"",category:"Groceries",source:"Salary",date:todayStr(),note:"",cCat:"",cSrc:""});setShowForm(true);};
+  const openEdit=t=>{saveTxnLock.current=false;setEditId(t.id);setFtype(t.type);setForm({amount:String(t.amount),category:t.category||"Groceries",source:t.source||"Salary",date:t.date,note:t.note||"",cCat:"",cSrc:""});setShowForm(true);};
+
+  const recent=[...txns].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,8);
+  const searchActive=searchQ.trim()!==""||searchCat!==""||searchFrom!==""||searchTo!=="";
+  const searchedTxns=useMemo(()=>{
+    if(!searchActive)return txns;
+    const q=searchQ.trim().toLowerCase();
+    return txns.filter(t=>{
+      if(searchCat&&((t.category||t.source||"")!==searchCat))return false;
+      if(searchFrom&&t.date<searchFrom)return false;
+      if(searchTo&&t.date>searchTo)return false;
+      if(q){
+        const hay=((t.category||"")+" "+(t.source||"")+" "+(t.note||"")+" "+t.date).toLowerCase();
+        if(!hay.includes(q))return false;
+      }
+      return true;
+    });
+  },[txns,searchQ,searchCat,searchFrom,searchTo,searchActive]);
+  const clearSearch=()=>{setSearchQ("");setSearchCat("");setSearchFrom("");setSearchTo("");};
+  const isEd=editId!==null;
+  const sCC=ftype==="debit"&&form.category==="Other";
+  const sCS=ftype==="credit"&&form.source==="Other";
+
+  const ABtns=({t})=>cid===t.id
+    ?h("div",{style:{display:"flex",gap:"4px",alignItems:"center"}},h("span",{style:{fontSize:"11px",color:C.muted}},T.deleteQ),h("button",{onClick:()=>delTxn(t.id),style:{background:C.red,border:"none",color:"#fff",cursor:"pointer",fontSize:"11px",padding:"3px 8px",borderRadius:"6px",fontWeight:700}},T.yes),h("button",{onClick:()=>setCid(null),style:{background:C.border,border:"none",color:C.text,cursor:"pointer",fontSize:"11px",padding:"3px 8px",borderRadius:"6px",fontWeight:700}},T.no))
+    :h("div",{style:{display:"flex",gap:"4px"}},h("button",{onClick:()=>openEdit(t),style:{background:"rgba(108,99,255,0.12)",border:"none",color:C.accent,cursor:"pointer",fontSize:"12px",padding:"3px 7px",borderRadius:"6px"}},"✏️"),h("button",{onClick:()=>setCid(t.id),style:{background:"rgba(239,68,68,0.1)",border:"none",color:C.red,cursor:"pointer",fontSize:"12px",padding:"3px 7px",borderRadius:"6px"}},"🗑️"));
+
+  const TRow=({t,actions=true})=>h("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"9px 0",borderBottom:"1px solid "+C.border}},
+    h("div",{style:{display:"flex",alignItems:"center",gap:"8px",flex:1,minWidth:0}},
+      h("div",{style:{width:"30px",height:"30px",borderRadius:"8px",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"13px",background:t.type==="credit"?"rgba(34,197,94,0.12)":"rgba(239,68,68,0.1)",flexShrink:0}},gE(t)),
+      h("div",{style:{minWidth:0}},h("div",{style:{fontSize:"13px",fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},t.type==="credit"?t.source:t.category,(t.note?h("span",{style:{fontSize:"10px",background:"rgba(108,99,255,0.12)",color:C.accent,padding:"1px 5px",borderRadius:"5px",marginLeft:"4px"}},t.note.slice(0,12)):null)),h("div",{style:{fontSize:"11px",color:C.muted,marginTop:"1px"}},fmtDate(t.date)))
+    ),
+    h("div",{style:{display:"flex",alignItems:"center",gap:"5px",flexShrink:0,marginLeft:"5px"}},
+      h("div",{style:{fontSize:"13px",fontWeight:700,color:t.type==="credit"?C.green:C.red}},(t.type==="credit"?"+":"-")+fmt(t.amount)),
+      actions&&h(ABtns,{t})
+    )
+  );
+
+  const DGL=({list,actions=true})=>{
+    const sorted=[...list].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+    const rows=[];let ld=null;
+    sorted.forEach(t=>{
+      if(t.date!==ld){ld=t.date;rows.push(h("div",{key:"d"+t.date+Math.random(),style:{fontSize:"11px",fontWeight:700,color:C.accent,padding:"8px 0 2px",borderBottom:"1px solid rgba(108,99,255,0.2)"}},fmtDate(t.date)));}
+      rows.push(h(TRow,{key:t.id,t,actions}));
+    });
+    return rows.length?h("div",null,...rows):h("div",{style:{color:C.muted,fontSize:"13px",textAlign:"center",padding:"16px 0"}},T.noTxnsPeriod);
+  };
+
+  const Cards=({pI,pO})=>{const pb=pI-pO;const r=pI>0?((pI-pO)/pI*100).toFixed(1):0;return h("div",null,h("div",{style:SS.row},h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"12px",borderTop:"3px solid "+C.green}},h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"2px"}},T.income),h("div",{style:{fontSize:"16px",fontWeight:700,color:C.green}},fmt(pI))),h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"12px",borderTop:"3px solid "+C.red}},h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"2px"}},T.expenses),h("div",{style:{fontSize:"16px",fontWeight:700,color:C.red}},fmt(pO)))),h("div",{style:{...SS.card}},h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},h("div",null,h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"1px"}},T.netBalance),h("div",{style:{fontSize:"20px",fontWeight:700,color:pb>=0?C.green:C.red}},(pb>=0?"+":"")+fmt(pb))),h("div",{style:{textAlign:"right"}},h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"1px"}},T.savingRate),h("div",{style:{fontSize:"16px",fontWeight:700,color:parseFloat(r)>=20?C.green:C.yellow}},r+"%")))));};
+
+  const navItems=[{id:"dashboard",icon:"🏠",label:T.home},{id:"history",icon:"📋",label:T.history},{id:"reports",icon:"📊",label:T.reports}];
+
+  if(showW)return h("div",{style:{minHeight:"100dvh",background:C.bg,display:"flex",alignItems:"center",justifyContent:"center",padding:"24px"}},
+    h("div",{style:{width:"100%",maxWidth:"340px",textAlign:"center"}},
+      h("div",{style:{fontSize:"48px",marginBottom:"12px"}},"💳"),
+      h("div",{style:{fontSize:"22px",fontWeight:800,color:C.text,marginBottom:"4px"}},T.welcomeTitle),
+      h("div",{style:{fontSize:"13px",color:C.muted,marginBottom:"24px"}},T.welcomeSub),
+      h("div",{style:{display:"flex",gap:"8px",marginBottom:"24px"}},
+        h("select",{value:lang,onChange:e=>setLang(e.target.value),style:{flex:1,padding:"10px 8px",borderRadius:"10px",border:"1px solid "+C.border,background:C.bg,color:C.text,fontSize:"13px",fontWeight:600,cursor:"pointer"}},
+          Object.entries(LANGS).map(([code,l])=>h("option",{key:code,value:code},l.flag+" "+l.name))
+        ),
+        h("select",{value:curCode,onChange:e=>setCurCode(e.target.value),style:{flex:1,padding:"10px 8px",borderRadius:"10px",border:"1px solid "+C.border,background:C.bg,color:C.text,fontSize:"13px",fontWeight:600,cursor:"pointer"}},
+          Object.entries(CURRENCIES).map(([code,c])=>h("option",{key:code,value:code},c.symbol+" "+code))
+        )
+      ),
+      h("label",{style:{...SS.lbl,textAlign:"left"}},T.yourName),
+      h("input",{style:{...SS.inp,fontSize:"16px",textAlign:"center"},type:"text",placeholder:T.namePlaceholderWelcome,value:nameInp,onChange:e=>setNameInp(e.target.value),onKeyDown:e=>e.key==="Enter"&&nameInp.trim()&&(setUname(nameInp.trim()),setShowW(false))}),
+      h("button",{onClick:()=>{if(nameInp.trim()){setUname(nameInp.trim());setShowW(false);}},style:{width:"100%",background:nameInp.trim()?C.accent:"rgba(108,99,255,0.3)",color:"#fff",border:"none",borderRadius:"12px",padding:"13px",fontWeight:700,fontSize:"15px",cursor:nameInp.trim()?"pointer":"default"}},T.startBtn),
+      h("div",{style:{marginTop:"16px",fontSize:"11px",color:C.muted}},"Built with ❤️ by ",h("span",{onClick:()=>window.open("https://pixelflash.in","_blank"),style:{color:C.accent,cursor:"pointer",fontWeight:700}},"Pixel Flash"))
+    )
+  );
+
+  return h("div",{style:{minHeight:"100dvh",background:C.bg,color:C.text,fontFamily:"'Inter',system-ui,sans-serif",paddingBottom:"64px"}},
+
+    h("div",{style:{background:C.card,borderBottom:"1px solid "+C.border,padding:"9px 12px",display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0,zIndex:10}},
+      h("div",null,h("div",{style:{fontSize:"11px",color:C.muted}},T.greeting(uname)),h("div",{style:{fontSize:"14px",fontWeight:700,color:C.accent}},"💳 Fintrack")),
+      h("div",{style:{display:"flex",alignItems:"center",gap:"5px"}},
+        h("button",{onClick:()=>setShowLang(true),style:{background:"transparent",border:"1px solid "+C.border,color:C.muted,borderRadius:"7px",padding:"3px 7px",fontSize:"13px",cursor:"pointer"}},LANGS[lang].flag+" "+CUR.symbol),
+        h("button",{onClick:()=>setView("about"),style:{background:"transparent",border:"1px solid "+C.border,color:C.muted,borderRadius:"7px",padding:"3px 7px",fontSize:"13px",cursor:"pointer"}},"ℹ️"),
+        h("span",{style:{fontSize:"12px",fontWeight:700,padding:"3px 9px",borderRadius:"14px",background:bal>=0?"rgba(34,197,94,0.12)":"rgba(239,68,68,0.12)",color:bal>=0?C.green:C.red}},(bal>=0?"+":"")+fmt(bal))
+      )
+    ),
+
+    showLang&&h("div",{onClick:()=>setShowLang(false),style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:40}},
+      h("div",{onClick:e=>e.stopPropagation(),style:{background:C.card,borderRadius:"16px",padding:"18px",width:"280px",border:"1px solid "+C.border}},
+        h("div",{style:{fontSize:"12px",fontWeight:700,marginBottom:"6px",color:C.muted,textTransform:"uppercase",letterSpacing:"0.05em"}},T.selectLang),
+        h("select",{value:lang,onChange:e=>setLang(e.target.value),style:{width:"100%",padding:"11px 10px",borderRadius:"9px",border:"1px solid "+C.border,background:C.bg,color:C.text,fontSize:"14px",fontWeight:600,cursor:"pointer",marginBottom:"16px"}},
+          Object.entries(LANGS).map(([code,l])=>h("option",{key:code,value:code},l.flag+" "+l.name))
+        ),
+        h("div",{style:{fontSize:"12px",fontWeight:700,marginBottom:"6px",color:C.muted,textTransform:"uppercase",letterSpacing:"0.05em"}},"Currency"),
+        h("select",{value:curCode,onChange:e=>setCurCode(e.target.value),style:{width:"100%",padding:"11px 10px",borderRadius:"9px",border:"1px solid "+C.border,background:C.bg,color:C.text,fontSize:"14px",fontWeight:600,cursor:"pointer",marginBottom:"14px"}},
+          Object.entries(CURRENCIES).map(([code,c])=>h("option",{key:code,value:code},c.symbol+" "+code+" — "+c.name))
+        ),
+        h("button",{onClick:()=>setShowLang(false),style:{width:"100%",background:C.accent,color:"#fff",border:"none",borderRadius:"9px",padding:"10px",fontWeight:700,fontSize:"13px",cursor:"pointer"}},T.yes)
+      )
+    ),
+
+    showUpgrade&&h("div",{onClick:()=>setShowUpgrade(false),style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:40,padding:"20px"}},
+      h("div",{onClick:e=>e.stopPropagation(),style:{background:C.card,borderRadius:"16px",padding:"22px",width:"100%",maxWidth:"320px",border:"1px solid "+C.accent,textAlign:"center"}},
+        h("div",{style:{fontSize:"32px",marginBottom:"10px"}},"⭐"),
+        h("div",{style:{fontSize:"16px",fontWeight:700,marginBottom:"8px"}},U.title),
+        h("div",{style:{fontSize:"13px",color:C.muted,lineHeight:"1.6",marginBottom:"16px"}},U.body),
+        h("button",{onClick:()=>window.open("https://pixelflash.in","_blank"),style:{width:"100%",background:C.accent,color:"#fff",border:"none",borderRadius:"10px",padding:"11px",fontWeight:700,fontSize:"14px",cursor:"pointer",marginBottom:"8px"}},U.btn),
+        h("button",{onClick:()=>setShowUpgrade(false),style:{width:"100%",background:"transparent",color:C.muted,border:"none",fontSize:"12px",cursor:"pointer",padding:"6px"}},T.no)
+      )
+    ),
+
+    view==="dashboard"&&h("div",{style:SS.page},
+      h("div",{style:{...SS.card,background:"linear-gradient(135deg,rgba(108,99,255,0.1),rgba(108,99,255,0.03))"}},
+        h("div",{style:{fontSize:"11px",color:C.muted,letterSpacing:"0.07em",textTransform:"uppercase",marginBottom:"3px"}},T.totalBalance),
+        h("div",{style:{fontSize:"30px",fontWeight:800,color:bal>=0?C.green:C.red}},fmt(bal)),
+        h("div",{style:{fontSize:"12px",color:C.muted,marginTop:"2px"}},T.spentToday+": "+fmt(todayOut))
+      ),
+      h("div",{style:SS.row},
+        h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"11px",borderTop:"3px solid "+C.green}},h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"2px"}},T.totalIn),h("div",{style:{fontSize:"17px",fontWeight:700,color:C.green}},fmt(tIn))),
+        h("div",{style:{flex:1,background:C.card,borderRadius:"12px",border:"1px solid "+C.border,padding:"11px",borderTop:"3px solid "+C.red}},h("div",{style:{fontSize:"11px",color:C.muted,marginBottom:"2px"}},T.totalOut),h("div",{style:{fontSize:"17px",fontWeight:700,color:C.red}},fmt(tOut)))
+      ),
+      h("div",{style:SS.card},h("div",{style:{fontSize:"13px",fontWeight:700,marginBottom:"7px"}},T.recent),recent.length===0?h("div",{style:{color:C.muted,fontSize:"13px",textAlign:"center",padding:"18px 0"}},T.noTxns):h(DGL,{list:recent})),
+      h("div",{onClick:()=>setShowUpgrade(true),style:{...SS.card,background:"linear-gradient(135deg,rgba(245,158,11,0.1),rgba(245,158,11,0.02))",border:"1px solid rgba(245,158,11,0.25)",cursor:"pointer",textAlign:"center"}},
+        h("div",{style:{fontSize:"12px",fontWeight:700,color:C.yellow}},"⭐ "+U.title),
+        h("div",{style:{fontSize:"11px",color:C.muted,marginTop:"3px"}},U.body)
+      ),
+      h("div",{style:{textAlign:"center",padding:"4px 0"},onClick:()=>setView("about")},h("span",{style:{fontSize:"11px",color:C.muted}},"Built with ❤️ by "),h("span",{style:{fontSize:"11px",color:C.accent,fontWeight:700,cursor:"pointer"}},"Pixel Flash"))
+    ),
+
+    view==="history"&&h("div",{style:SS.page},
+      h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"10px"}},
+        h("div",{style:{fontSize:"14px",fontWeight:700}},T.history),
+        h("button",{onClick:()=>setShowSearch(s=>!s),style:{background:searchActive?"rgba(108,99,255,0.15)":"transparent",border:"1px solid "+(searchActive?C.accent:C.border),color:searchActive?C.accent:C.muted,borderRadius:"7px",padding:"5px 9px",fontSize:"12px",fontWeight:600,cursor:"pointer"}},"🔍 "+(searchActive?"Filtering":"Search"))
+      ),
+      showSearch&&h("div",{style:{...SS.card,marginBottom:"10px"}},
+        h("input",{style:{...SS.inp,marginBottom:"8px"},type:"text",placeholder:"Search note, category, source...",value:searchQ,onChange:e=>setSearchQ(e.target.value)}),
+        h("div",{style:{display:"flex",gap:"7px",marginBottom:"8px"}},
+          h("select",{value:searchCat,onChange:e=>setSearchCat(e.target.value),style:{flex:1,padding:"9px 7px",borderRadius:"8px",border:"1px solid "+C.border,background:C.bg,color:C.text,fontSize:"12px"}},
+            h("option",{value:""},"All categories"),
+            [...new Set([...cats,...srcs])].map(c=>h("option",{key:c,value:c},c))
+          )
+        ),
+        h("div",{style:{display:"flex",gap:"7px",alignItems:"center"}},
+          h("input",{style:{...SS.inp,flex:1,fontSize:"12px",padding:"9px 7px"},type:"date",value:searchFrom,onChange:e=>setSearchFrom(e.target.value)}),
+          h("span",{style:{color:C.muted,fontSize:"11px"}},"to"),
+          h("input",{style:{...SS.inp,flex:1,fontSize:"12px",padding:"9px 7px"},type:"date",value:searchTo,onChange:e=>setSearchTo(e.target.value)})
+        ),
+        searchActive&&h("button",{onClick:clearSearch,style:{width:"100%",marginTop:"8px",background:"transparent",border:"1px solid "+C.border,color:C.muted,borderRadius:"8px",padding:"8px",fontSize:"12px",cursor:"pointer"}},"Clear filters"),
+        searchActive&&h("div",{style:{marginTop:"8px",fontSize:"11px",color:C.muted,textAlign:"center"}},searchedTxns.length+" result"+(searchedTxns.length===1?"":"s"))
+      ),
+      searchedTxns.length===0?h("div",{style:{...SS.card,textAlign:"center",color:C.muted,padding:"28px"}},searchActive?"No matching transactions.":T.noTxns):h("div",{style:SS.card},h(DGL,{list:searchedTxns})),
+      h("div",{onClick:()=>setShowUpgrade(true),style:{...SS.card,background:"linear-gradient(135deg,rgba(245,158,11,0.1),rgba(245,158,11,0.02))",border:"1px solid rgba(245,158,11,0.25)",cursor:"pointer",textAlign:"center",marginTop:"4px"}},
+        h("div",{style:{fontSize:"12px",fontWeight:700,color:C.yellow}},"⭐ Ledger View available in Pro"),
+        h("div",{style:{fontSize:"11px",color:C.muted,marginTop:"3px"}},"Group transactions by category with expandable totals.")
+      )
+    ),
+
+    view==="reports"&&h("div",{style:SS.page},
+      h("div",{style:{fontSize:"14px",fontWeight:700,marginBottom:"10px"}},T.reports),
+      h("div",{style:{display:"flex",gap:"5px",marginBottom:"12px"}},
+        [["Daily",T.daily],["Monthly",T.monthly]].map(([code,lbl])=>h("button",{key:code,onClick:()=>setRp(rp===code?null:code),style:SS.tab(rp===code,C.accent)},lbl))
+      ),
+      rp&&(()=>{
+        const pI=fTxns.filter(t=>t.type==="credit").reduce((s,t)=>s+t.amount,0);
+        const pO=fTxns.filter(t=>t.type==="debit").reduce((s,t)=>s+t.amount,0);
+        const cb=(()=>{const m={};fTxns.filter(t=>t.type==="debit").forEach(t=>{m[t.category]=(m[t.category]||0)+t.amount;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);})();
+        return h("div",null,
+          h(Cards,{pI,pO}),
+          cb.length>0&&h("div",{style:SS.card},h("div",{style:{fontSize:"11px",color:C.muted,fontWeight:600,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:"8px"}},T.spendingByCat),cb.map(([cat,amt])=>{const pct=pO>0?(amt/pO*100):0;return h("div",{key:cat,style:{marginBottom:"8px"}},h("div",{style:{display:"flex",justifyContent:"space-between",fontSize:"12px",marginBottom:"3px"}},h("span",null,(CE[cat]||"📦")+" "+cat),h("span",{style:{fontWeight:600}},fmt(amt)+" ",h("span",{style:{color:C.muted}},"("+pct.toFixed(0)+"%)"))),h("div",{style:{height:"4px",borderRadius:"2px",background:C.border,overflow:"hidden"}},h("div",{style:{height:"100%",background:C.accent,width:Math.min(pct,100)+"%",borderRadius:"2px"}})));})),
+          fTxns.length>0&&h("div",{style:SS.card},h("div",{style:{fontSize:"11px",color:C.muted,fontWeight:600,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:"6px"}},T.transactions),h(DGL,{list:fTxns,actions:false}))
+        );
+      })(),
+      h("div",{onClick:()=>setShowUpgrade(true),style:{...SS.card,background:"linear-gradient(135deg,rgba(245,158,11,0.1),rgba(245,158,11,0.02))",border:"1px solid rgba(245,158,11,0.25)",cursor:"pointer",textAlign:"center",marginTop:"4px"}},
+        h("div",{style:{fontSize:"12px",fontWeight:700,color:C.yellow}},"⭐ "+U.title),
+        h("div",{style:{fontSize:"11px",color:C.muted,marginTop:"3px"}},U.body)
+      )
+    ),
+
+    view==="about"&&h("div",{style:SS.page},
+      h("div",{style:{background:"linear-gradient(135deg,rgba(108,99,255,0.12),rgba(108,99,255,0.03))",border:"1px solid rgba(108,99,255,0.22)",borderRadius:"16px",padding:"22px 16px",marginBottom:"12px",textAlign:"center"}},
+        h("div",{style:{fontSize:"38px",marginBottom:"8px"}},"⚡"),
+        h("div",{style:{fontSize:"19px",fontWeight:800,color:C.text,marginBottom:"4px"}},"Pixel Flash"),
+        h("div",{style:{fontSize:"12px",color:C.muted,lineHeight:"1.6",marginBottom:"14px"}},"We build fast, beautiful websites and digital tools that help Indian businesses grow globally."),
+        h("button",{onClick:()=>window.open("https://pixelflash.in","_blank"),style:{background:C.accent,color:"#fff",border:"none",borderRadius:"11px",padding:"10px 22px",fontWeight:700,fontSize:"14px",cursor:"pointer",width:"100%",marginBottom:"8px"}},"🌐 Visit pixelflash.in"),
+        h("button",{onClick:()=>window.open("https://wa.me/919443352063?text=Hi%2C%20I%20saw%20Fintrack%20and%20want%20to%20know%20more%20about%20Pixel%20Flash","_blank"),style:{background:"rgba(34,197,94,0.12)",color:C.green,border:"1px solid rgba(34,197,94,0.3)",borderRadius:"11px",padding:"10px 22px",fontWeight:700,fontSize:"14px",cursor:"pointer",width:"100%"}},"💬 WhatsApp Us")
+      ),
+      h("div",{style:SS.card},h("div",{style:{fontSize:"11px",color:C.accent,fontWeight:700,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:"10px"}},"You're using Fintrack Free"),h("div",{style:{fontSize:"12px",color:C.muted,lineHeight:"1.7",marginBottom:"10px"}},"This is the free version of Fintrack. Upgrade to Pro for Ledger View, Khata (borrow/lend tracker), Insights, full report periods and comparisons."),h("button",{onClick:()=>setShowUpgrade(true),style:{width:"100%",background:C.yellow,color:"#000",border:"none",borderRadius:"10px",padding:"10px",fontWeight:700,fontSize:"13px",cursor:"pointer"}},"⭐ "+U.btn)),
+      h("div",{style:{textAlign:"center",padding:"6px 0"}},h("div",{style:{fontSize:"10px",color:C.border}},"© 2025 Pixel Flash. All rights reserved."))
+    ),
+
+    h("button",{onClick:openAdd,style:{position:"fixed",bottom:"70px",right:"14px",width:"46px",height:"46px",borderRadius:"50%",background:C.accent,color:"#fff",fontSize:"22px",border:"none",cursor:"pointer",boxShadow:"0 4px 14px rgba(108,99,255,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:20}},"+"),
+
+    showForm&&h("div",{onClick:()=>{setShowForm(false);setEditId(null);},style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",display:"flex",alignItems:"flex-end",justifyContent:"center",zIndex:30}},
+      h("div",{onClick:e=>e.stopPropagation(),style:{background:C.card,borderRadius:"18px 18px 0 0",padding:"18px 14px 26px",width:"100%",maxWidth:"480px",border:"1px solid "+C.border,maxHeight:"90dvh",overflowY:"auto"}},
+        h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"14px"}},h("div",{style:{fontSize:"15px",fontWeight:700}},isEd?T.editTxn:T.addTxn),h("button",{onClick:()=>{setShowForm(false);setEditId(null);},style:{background:"none",border:"none",color:C.muted,cursor:"pointer",fontSize:"18px"}},"✕")),
+        h("div",{style:{display:"flex",background:C.bg,borderRadius:"10px",padding:"3px",marginBottom:"14px",opacity:isEd?0.6:1}},
+          h("button",{onClick:()=>!isEd&&setFtype("debit"),style:{flex:1,padding:"7px",borderRadius:"8px",border:"none",fontWeight:600,fontSize:"14px",cursor:isEd?"default":"pointer",background:ftype==="debit"?C.red:"transparent",color:ftype==="debit"?"#fff":C.muted}},T.expense),
+          h("button",{onClick:()=>!isEd&&setFtype("credit"),style:{flex:1,padding:"7px",borderRadius:"8px",border:"none",fontWeight:600,fontSize:"14px",cursor:isEd?"default":"pointer",background:ftype==="credit"?C.green:"transparent",color:ftype==="credit"?"#fff":C.muted}},T.incomeBtn)
+        ),
+        h("label",{style:SS.lbl},T.amount.replace(/\(.*?\)/,"("+CUR.symbol+")")),h("input",{style:SS.inp,type:"number",inputMode:"numeric",placeholder:"0",value:form.amount,onChange:e=>setForm(f=>({...f,amount:e.target.value}))}),
+        ftype==="debit"?h("div",null,h("label",{style:SS.lbl},T.category),h("select",{style:SS.inp,value:form.category,onChange:e=>setForm(f=>({...f,category:e.target.value,cCat:""}))},cats.map(c=>h("option",{key:c},c))),sCC&&h("div",null,h("div",{style:{background:"rgba(108,99,255,0.08)",border:"1px solid rgba(108,99,255,0.18)",borderRadius:"8px",padding:"7px 11px",marginBottom:"8px",fontSize:"12px",color:C.accent}},T.newCatHint),h("label",{style:SS.lbl},T.newCat),h("input",{style:SS.inpHL,type:"text",placeholder:T.catPlaceholder,value:form.cCat,onChange:e=>setForm(f=>({...f,cCat:e.target.value}))}))):
+        h("div",null,h("label",{style:SS.lbl},T.source),h("select",{style:SS.inp,value:form.source,onChange:e=>setForm(f=>({...f,source:e.target.value,cSrc:""}))},srcs.map(s=>h("option",{key:s},s))),sCS&&h("div",null,h("div",{style:{background:"rgba(108,99,255,0.08)",border:"1px solid rgba(108,99,255,0.18)",borderRadius:"8px",padding:"7px 11px",marginBottom:"8px",fontSize:"12px",color:C.accent}},T.newSrcHint),h("label",{style:SS.lbl},T.newSrc),h("input",{style:SS.inpHL,type:"text",placeholder:T.srcPlaceholder,value:form.cSrc,onChange:e=>setForm(f=>({...f,cSrc:e.target.value}))}))),
+        h("label",{style:SS.lbl},T.date),h("input",{style:SS.inp,type:"date",value:form.date,onChange:e=>setForm(f=>({...f,date:e.target.value}))}),
+        h("label",{style:SS.lbl},T.note),h("input",{style:SS.inp,type:"text",placeholder:T.notePlaceholder,value:form.note,onChange:e=>setForm(f=>({...f,note:e.target.value}))}),
+        h("button",{onClick:()=>saveTxn(false),style:{width:"100%",background:isEd?C.yellow:C.accent,color:isEd?"#000":"#fff",border:"none",borderRadius:"11px",padding:"12px",fontWeight:700,fontSize:"15px",cursor:"pointer"}},isEd?T.saveChanges:T.addTxn)
+      )
+    ),
+
+    confirmLargeAmt&&h("div",{onClick:()=>setConfirmLargeAmt(false),style:{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:"20px"}},
+      h("div",{onClick:e=>e.stopPropagation(),style:{background:C.card,borderRadius:"16px",padding:"22px",width:"100%",maxWidth:"310px",border:"1px solid "+C.yellow,textAlign:"center"}},
+        h("div",{style:{fontSize:"30px",marginBottom:"10px"}},"⚠️"),
+        h("div",{style:{fontSize:"14px",fontWeight:700,marginBottom:"8px"}},"Large amount entered"),
+        h("div",{style:{fontSize:"13px",color:C.muted,lineHeight:"1.6",marginBottom:"16px"}},"You entered "+fmt(parseFloat(form.amount)||0)+". Is this correct?"),
+        h("button",{onClick:()=>{setConfirmLargeAmt(false);saveTxn(true);},style:{width:"100%",background:C.accent,color:"#fff",border:"none",borderRadius:"10px",padding:"11px",fontWeight:700,fontSize:"14px",cursor:"pointer",marginBottom:"8px"}},"Yes, that's correct"),
+        h("button",{onClick:()=>setConfirmLargeAmt(false),style:{width:"100%",background:"transparent",color:C.muted,border:"1px solid "+C.border,borderRadius:"10px",padding:"10px",fontSize:"13px",cursor:"pointer"}},"Let me fix it")
+      )
+    ),
+
+    h("div",{style:{position:"fixed",bottom:0,left:0,right:0,background:C.card,borderTop:"1px solid "+C.border,display:"flex",justifyContent:"space-around",padding:"5px 0 9px",zIndex:10}},
+      navItems.map(item=>h("button",{key:item.id,onClick:()=>setView(item.id),style:{background:"none",border:"none",color:view===item.id?C.accent:C.muted,fontSize:"9px",fontWeight:view===item.id?600:400,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:"2px",padding:"3px 8px"}},h("span",{style:{fontSize:"17px"}},item.icon),item.label))
+    )
+  );
+}
+
+class ErrorBoundary extends React.Component{
+  constructor(props){super(props);this.state={hasError:false,errMsg:""};}
+  static getDerivedStateFromError(error){return{hasError:true,errMsg:(error&&error.message)||"Unknown error"};}
+  componentDidCatch(){}
+  handleExportRaw(){
+    try{
+      const raw={};
+      ["ft_txns","ft_cats","ft_srcs","ft_nid","ft_khata","ft_kid","ft_lang","ft_name","ft_budgets","ft_goals","ft_gid","ft_theme"].forEach(k=>{
+        const v=localStorage.getItem(k);if(v!==null)raw[k]=v;
+      });
+      const blob=new Blob([JSON.stringify(raw,null,2)],{type:"application/json"});
+      const url=URL.createObjectURL(blob);const a=document.createElement("a");
+      a.href=url;a.download="fintrack-emergency-backup-"+new Date().toISOString().split("T")[0]+".json";a.click();
+      URL.revokeObjectURL(url);
+    }catch(e){alert("Could not export data: "+e.message);}
+  }
+  handleReset(){
+    if(window.confirm("This will erase all Fintrack data on this device and start fresh. This cannot be undone. Continue?")){
+      try{
+        ["ft_txns","ft_cats","ft_srcs","ft_nid","ft_khata","ft_kid","ft_lang","ft_name","ft_budgets","ft_goals","ft_gid","ft_theme"].forEach(k=>localStorage.removeItem(k));
+      }catch(e){}
+      window.location.reload();
+    }
+  }
+  render(){
+    if(this.state.hasError){
+      return React.createElement("div",{style:{minHeight:"100dvh",background:"#0f1117",color:"#e2e8f0",display:"flex",alignItems:"center",justifyContent:"center",padding:"24px",fontFamily:"system-ui,sans-serif"}},
+        React.createElement("div",{style:{width:"100%",maxWidth:"340px",textAlign:"center"}},
+          React.createElement("div",{style:{fontSize:"40px",marginBottom:"12px"}},"😵"),
+          React.createElement("div",{style:{fontSize:"17px",fontWeight:700,marginBottom:"8px"}},"Something went wrong"),
+          React.createElement("div",{style:{fontSize:"13px",color:"#8892a4",lineHeight:"1.6",marginBottom:"20px"}},"Fintrack hit an unexpected error and can't continue safely. Your data is still saved on this device. We recommend exporting a backup before reloading."),
+          React.createElement("button",{onClick:()=>this.handleExportRaw(),style:{width:"100%",background:"#22c55e",color:"#fff",border:"none",borderRadius:"10px",padding:"12px",fontWeight:700,fontSize:"14px",cursor:"pointer",marginBottom:"10px"}},"📤 Export My Data Now"),
+          React.createElement("button",{onClick:()=>window.location.reload(),style:{width:"100%",background:"#6c63ff",color:"#fff",border:"none",borderRadius:"10px",padding:"11px",fontWeight:700,fontSize:"13px",cursor:"pointer",marginBottom:"10px"}},"🔄 Reload App"),
+          React.createElement("button",{onClick:()=>this.handleReset(),style:{width:"100%",background:"transparent",color:"#ef4444",border:"1px solid #ef4444",borderRadius:"10px",padding:"10px",fontSize:"12px",cursor:"pointer",marginBottom:"14px"}},"Reset App (erase all data)"),
+          React.createElement("div",{style:{fontSize:"10px",color:"#555"}},this.state.errMsg)
+        )
+      );
+    }
+    return this.props.children;
+  }
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(h(ErrorBoundary,null,h(App)));
+</script>
+</body>
+</html>
